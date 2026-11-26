@@ -7,7 +7,7 @@ namespace DiyStore.Api.Shopping;
 /// <summary>Calculeaza sumarul unui cos pe baza preturilor si stocurilor reale din baza de date.</summary>
 public class CartCalculator(AppDbContext db)
 {
-    public async Task<CartSummaryDto> BuildAsync(IEnumerable<CartLineRequest> requested, string? deliveryMethod)
+    public async Task<CartSummaryDto> BuildAsync(IEnumerable<CartLineRequest> requested, string? deliveryMethod, string? bonusCode = null)
     {
         // Aceleasi produse cerute de mai multe ori se aduna
         var wanted = requested
@@ -57,8 +57,21 @@ public class CartCalculator(AppDbContext db)
         var selected = options.FirstOrDefault(o => o.Method == deliveryMethod) ?? options.FirstOrDefault();
         var shipping = selected?.Cost ?? 0m;
 
+        // Codul bonus se aplica pe valoarea produselor; livrarea gratuita se decide pe valoarea fara reducere
+        var discount = 0m;
+        string? appliedCode = null;
+        string? bonusError = null;
+        var normalized = BonusCodeRules.Normalize(bonusCode);
+        if (normalized.Length > 0 && lines.Count > 0)
+        {
+            var code = await db.BonusCodes.AsNoTracking().FirstOrDefaultAsync(c => c.Code == normalized);
+            (discount, bonusError) = BonusCodeRules.Evaluate(code, subtotal, DateTime.UtcNow);
+            if (bonusError is null) appliedCode = normalized;
+        }
+
         return new CartSummaryDto(
-            lines, removed, subtotal, options, selected?.Method, shipping, subtotal + shipping,
+            lines, removed, subtotal, discount, appliedCode, bonusError, options, selected?.Method, shipping,
+            subtotal - discount + shipping,
             DeliveryConflict: lines.Count > 0 && options.Count == 0,
             CanCheckout: lines.Count > 0 && lines.All(l => l.Problem is null) && selected is not null);
     }

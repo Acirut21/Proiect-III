@@ -1,0 +1,173 @@
+<h1 class="h3 fw-bold mb-4">Checkout</h1>
+
+@if (!loaded()) {
+  <p class="text-muted">Loading...</p>
+} @else if (cart.count() === 0) {
+  <div class="card shadow-sm p-5 text-center">
+    <p class="lead text-muted mb-4">Your cart is empty.</p>
+    <div><a routerLink="/products" class="btn btn-warning">Shop Now</a></div>
+  </div>
+} @else if (summary(); as s) {
+  @if (!s.canCheckout) {
+    <div class="alert alert-warning" role="alert">
+      Some products in your cart need attention (stock or delivery).
+      <a routerLink="/cart" class="alert-link">Review your cart</a>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card shadow-sm p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Delivery details</h2>
+
+          <div class="mb-3">
+            <label for="fullName" class="form-label">Full name</label>
+            <input id="fullName" type="text" class="form-control" formControlName="fullName"
+                   autocomplete="name" [class.is-invalid]="error('fullName')">
+            @if (error('fullName'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+          </div>
+
+          <div class="mb-3">
+            <div class="fw-semibold mb-1">Delivery method</div>
+            @if (s.deliveryConflict) {
+              <div class="alert alert-warning small mb-0">
+                The products in your cart have no delivery method in common.
+                <a routerLink="/cart" class="alert-link">Review your cart</a>
+              </div>
+            }
+            @for (option of s.deliveryOptions; track option.method) {
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="delivery" [id]="'delivery-' + option.method"
+                       [checked]="s.deliveryMethod === option.method" (change)="chosenMethod.set(option.method)">
+                <label class="form-check-label" [for]="'delivery-' + option.method">
+                  {{ label(option.method) }} —
+                  @if (option.cost === 0) { <span class="text-success">Free</span> } @else { {{ option.cost | number: '1.2-2' }} RON }
+                </label>
+              </div>
+            }
+          </div>
+
+          @if (s.deliveryMethod === 'Courier') {
+            <div class="mb-3">
+              <label for="address" class="form-label">Delivery address</label>
+              <textarea id="address" rows="2" class="form-control" formControlName="address"
+                        autocomplete="street-address" [class.is-invalid]="error('address')"></textarea>
+              @if (error('address'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+            </div>
+          } @else if (s.deliveryMethod === 'StorePickup') {
+            <p class="text-muted small">You will pick up your order from the store; no address is needed.</p>
+          }
+
+          <div class="mb-0">
+            <label for="phone" class="form-label">Phone</label>
+            <input id="phone" type="tel" class="form-control" formControlName="phone"
+                   autocomplete="tel" [class.is-invalid]="error('phone')">
+            @if (error('phone'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+          </div>
+        </div>
+
+        <div class="card shadow-sm p-4">
+          <h2 class="h5 fw-bold mb-3">Payment</h2>
+
+          <div class="form-check">
+            <input class="form-check-input" type="radio" id="pay-card" value="Card" formControlName="paymentMethod">
+            <label class="form-check-label" for="pay-card">Card</label>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" id="pay-delivery" value="OnDelivery" formControlName="paymentMethod">
+            <label class="form-check-label" for="pay-delivery">Pay on delivery / at pickup</label>
+          </div>
+
+          @if (payingByCard()) {
+            <div class="alert alert-info small py-2">
+              Payment is simulated: no real charge is made, and only the card type and the last 4 digits are kept.
+              For a test, use <code>4242 4242 4242 4242</code>, any future date and any 3-digit code.
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="cardNumber" class="form-label">Card number</label>
+                <input id="cardNumber" type="text" inputmode="numeric" class="form-control" formControlName="cardNumber"
+                       autocomplete="off" [class.is-invalid]="error('cardNumber')">
+                @if (error('cardNumber'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+              </div>
+              <div class="col-6">
+                <label for="cardExpiry" class="form-label">Expiry (MM/YY)</label>
+                <input id="cardExpiry" type="text" class="form-control" formControlName="cardExpiry"
+                       autocomplete="off" placeholder="MM/YY" [class.is-invalid]="error('cardExpiry')">
+                @if (error('cardExpiry'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+              </div>
+              <div class="col-6">
+                <label for="cardCvv" class="form-label">Security code</label>
+                <input id="cardCvv" type="password" inputmode="numeric" class="form-control" formControlName="cardCvv"
+                       autocomplete="off" [class.is-invalid]="error('cardCvv')">
+                @if (error('cardCvv'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card shadow-sm p-4">
+          <h2 class="h5 fw-bold mb-3">Your order</h2>
+
+          <ul class="list-unstyled small mb-3">
+            @for (line of s.lines; track line.productId) {
+              <li class="d-flex justify-content-between gap-2 py-1">
+                <span>{{ line.name }} × {{ line.quantity }}</span>
+                <span class="text-nowrap">{{ line.subtotal | number: '1.2-2' }} RON</span>
+              </li>
+            }
+          </ul>
+
+          <div class="mb-3">
+            <label for="bonusCode" class="form-label fw-semibold">Bonus code</label>
+            <div class="input-group">
+              <input id="bonusCode" type="text" class="form-control" formControlName="bonusCode" autocomplete="off"
+                     [class.is-invalid]="s.bonusCodeError" [class.is-valid]="s.bonusCode"
+                     (keydown.enter)="$event.preventDefault(); applyBonus()">
+              <button type="button" class="btn btn-outline-secondary" (click)="applyBonus()">Apply</button>
+              @if (s.bonusCode) {
+                <button type="button" class="btn btn-outline-danger" (click)="removeBonus()">Remove</button>
+              }
+            </div>
+            @if (s.bonusCodeError) {
+              <div class="text-danger small mt-1" role="alert">{{ s.bonusCodeError }}</div>
+            } @else if (s.bonusCode) {
+              <div class="text-success small mt-1">Code {{ s.bonusCode }} applied.</div>
+            }
+          </div>
+
+          <dl class="row mb-0">
+            <dt class="col-7 fw-normal">Subtotal</dt>
+            <dd class="col-5 text-end">{{ s.subtotal | number: '1.2-2' }} RON</dd>
+            @if (s.discount > 0) {
+              <dt class="col-7 fw-normal text-success">Discount</dt>
+              <dd class="col-5 text-end text-success">-{{ s.discount | number: '1.2-2' }} RON</dd>
+            }
+            <dt class="col-7 fw-normal">Shipping</dt>
+            <dd class="col-5 text-end">
+              @if (s.shippingCost === 0) { Free } @else { {{ s.shippingCost | number: '1.2-2' }} RON }
+            </dd>
+            <dt class="col-7 fs-5">Total</dt>
+            <dd class="col-5 text-end fs-5 fw-bold text-warning">{{ s.total | number: '1.2-2' }} RON</dd>
+          </dl>
+
+          @for (message of errors(); track message) {
+            <div class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ message }}</div>
+          }
+
+          <button type="submit" class="btn btn-warning w-100 mt-3" [disabled]="busy() || !s.canCheckout">
+            {{ busy() ? 'Placing order...' : 'Place order' }}
+          </button>
+          <a routerLink="/cart" class="btn btn-link w-100 mt-1">← Back to cart</a>
+        </div>
+      </div>
+    </div>
+  </form>
+} @else {
+  @for (message of errors(); track message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+}

@@ -22,6 +22,6 @@ public class CartController(CartCalculator calculator) : ControllerBase
         if (request.Items.Any(i => i.Quantity < 1 || i.Quantity > MaxQuantity))
             return BadRequest(new ErrorResponse([$"Quantity must be between 1 and {MaxQuantity}."]));
 
-        return await calculator.BuildAsync(request.Items, request.DeliveryMethod);
+        return await calculator.BuildAsync(request.Items, request.DeliveryMethod, request.BonusCode);
     }
 }

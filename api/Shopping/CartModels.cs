@@ -8,6 +8,9 @@ public class CartRequest
 
     /// <summary>"Courier" sau "StorePickup"; daca lipseste sau nu e disponibila, se alege prima disponibila.</summary>
     public string? DeliveryMethod { get; set; }
+
+    /// <summary>Cod bonus optional; scris in orice fel, se compara fara litere mari/mici.</summary>
+    public string? BonusCode { get; set; }
 }
 
 /// <param name="Problem">null, "OutOfStock" (stoc 0) sau "NotEnough" (cantitatea cere mai mult decat stocul).</param>
@@ -21,6 +24,9 @@ public record CartSummaryDto(
     IReadOnlyList<CartLineDto> Lines,
     IReadOnlyList<int> RemovedProductIds,
     decimal Subtotal,
+    decimal Discount,
+    string? BonusCode,
+    string? BonusCodeError,
     IReadOnlyList<DeliveryOptionDto> DeliveryOptions,
     string? DeliveryMethod,
     decimal ShippingCost,

@@ -8,10 +8,15 @@ import { CartItem, CartSummary, DeliveryMethodName } from './cart.models';
 export class CartApi {
   private readonly http = inject(HttpClient);
 
-  summary(items: readonly CartItem[], deliveryMethod: DeliveryMethodName | null): Observable<CartSummary> {
+  summary(
+    items: readonly CartItem[],
+    deliveryMethod: DeliveryMethodName | null,
+    bonusCode: string | null = null,
+  ): Observable<CartSummary> {
     return this.http.post<CartSummary>('/api/cart/summary', {
       items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
       deliveryMethod,
+      bonusCode,
     });
   }
 }

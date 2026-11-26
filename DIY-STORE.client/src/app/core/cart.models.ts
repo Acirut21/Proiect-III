@@ -27,6 +27,10 @@ export interface CartSummary {
   lines: CartLine[];
   removedProductIds: number[];
   subtotal: number;
+  discount: number;
+  /** Codul bonus acceptat (cu litere mari) sau null. */
+  bonusCode: string | null;
+  bonusCodeError: string | null;
   deliveryOptions: DeliveryOption[];
   deliveryMethod: DeliveryMethodName | null;
   shippingCost: number;

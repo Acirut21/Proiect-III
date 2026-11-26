@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CategoryDto, ProductDetail, ProductListItem, SubcategoryDto } from './admin.models';
+import { BonusCodeDto, BonusCodeRequest, CategoryDto, ProductDetail, ProductListItem, SubcategoryDto } from './admin.models';
 
 /** Apelurile catre API-ul de administrare. Formularele cu imagini se trimit ca FormData (multipart). */
 @Injectable({ providedIn: 'root' })
@@ -65,5 +65,26 @@ export class AdminApi {
 
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/products/${id}`);
+  }
+
+  // ── Coduri bonus ──
+  bonusCodes(): Observable<BonusCodeDto[]> {
+    return this.http.get<BonusCodeDto[]>('/api/admin/bonus-codes');
+  }
+
+  bonusCode(id: number): Observable<BonusCodeDto> {
+    return this.http.get<BonusCodeDto>(`/api/admin/bonus-codes/${id}`);
+  }
+
+  createBonusCode(data: BonusCodeRequest): Observable<BonusCodeDto> {
+    return this.http.post<BonusCodeDto>('/api/admin/bonus-codes', data);
+  }
+
+  updateBonusCode(id: number, data: BonusCodeRequest): Observable<BonusCodeDto> {
+    return this.http.put<BonusCodeDto>(`/api/admin/bonus-codes/${id}`, data);
+  }
+
+  deleteBonusCode(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/bonus-codes/${id}`);
   }
 }

@@ -1,0 +1,64 @@
+<div class="mx-auto" style="max-width:560px;">
+  @if (notFound()) {
+    <div class="alert alert-warning">This bonus code no longer exists.</div>
+    <a routerLink="/admin/bonus-codes" class="btn btn-outline-secondary">← Back</a>
+  } @else if (loading()) {
+    <p class="text-muted">Loading...</p>
+  } @else {
+    <div class="card shadow-sm p-4">
+      <h1 class="h3 mb-4">{{ isEdit ? 'Edit Bonus Code' : 'Add Bonus Code' }}</h1>
+
+      @for (message of errors(); track message) {
+        <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="code" class="form-label">Code</label>
+          <input id="code" type="text" class="form-control text-uppercase" formControlName="code" [class.is-invalid]="error('code')">
+          <div class="form-text">Customers can type it in any case.</div>
+          @if (error('code'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label for="percent" class="form-label">Discount (%)</label>
+            <input id="percent" type="number" class="form-control" formControlName="percent" min="1" max="100" [class.is-invalid]="error('percent')">
+            @if (error('percent'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+          </div>
+          <div class="col-6">
+            <label for="minOrderValue" class="form-label">Minimum order (RON)</label>
+            <input id="minOrderValue" type="number" step="0.01" class="form-control" formControlName="minOrderValue" min="0" [class.is-invalid]="error('minOrderValue')">
+            @if (error('minOrderValue'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label for="expiresAt" class="form-label">Valid until (optional)</label>
+            <input id="expiresAt" type="date" class="form-control" formControlName="expiresAt">
+            <div class="form-text">Last day the code works.</div>
+          </div>
+          <div class="col-6">
+            <label for="maxUses" class="form-label">Usage limit (optional)</label>
+            <input id="maxUses" type="number" class="form-control" formControlName="maxUses" min="1" [class.is-invalid]="error('maxUses')">
+            @if (error('maxUses'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+            @if (isEdit) { <div class="form-text">Already used {{ usedCount() }} time(s).</div> }
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input id="isActive" type="checkbox" class="form-check-input" formControlName="isActive">
+          <label for="isActive" class="form-check-label">Active</label>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-warning" [disabled]="busy()">
+            {{ busy() ? 'Saving...' : (isEdit ? 'Save Changes' : 'Create') }}
+          </button>
+          <a routerLink="/admin/bonus-codes" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  }
+</div>

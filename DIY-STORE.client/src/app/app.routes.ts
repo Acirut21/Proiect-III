@@ -34,6 +34,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cart/cart').then(m => m.Cart),
   },
   {
+    path: 'checkout',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/checkout/checkout').then(m => m.Checkout),
+  },
+  {
+    path: 'orders/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/orders/order-details').then(m => m.OrderDetails),
+  },
+  {
     path: 'favorites',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/favorites/favorites').then(m => m.Favorites),
@@ -80,6 +90,24 @@ export const routes: Routes = [
       {
         path: 'products/:id/delete',
         loadComponent: () => import('./pages/admin/products/product-delete').then(m => m.ProductDelete),
+      },
+
+      // Coduri bonus
+      {
+        path: 'bonus-codes',
+        loadComponent: () => import('./pages/admin/bonus-codes/bonus-code-list').then(m => m.BonusCodeList),
+      },
+      {
+        path: 'bonus-codes/new',
+        loadComponent: () => import('./pages/admin/bonus-codes/bonus-code-form').then(m => m.BonusCodeForm),
+      },
+      {
+        path: 'bonus-codes/:id/edit',
+        loadComponent: () => import('./pages/admin/bonus-codes/bonus-code-form').then(m => m.BonusCodeForm),
+      },
+      {
+        path: 'bonus-codes/:id/delete',
+        loadComponent: () => import('./pages/admin/bonus-codes/bonus-code-delete').then(m => m.BonusCodeDelete),
       },
 
       // Categorii

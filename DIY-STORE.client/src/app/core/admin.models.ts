@@ -55,3 +55,24 @@ export interface ProductDetail {
   images: ProductImageDto[];
   specifications: SpecificationDto[];
 }
+
+export interface BonusCodeDto {
+  id: number;
+  code: string;
+  percent: number;
+  minOrderValue: number;
+  /** Ultima zi de valabilitate (yyyy-MM-dd...) sau null. */
+  expiresAt: string | null;
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+}
+
+export interface BonusCodeRequest {
+  code: string;
+  percent: number;
+  minOrderValue: number;
+  expiresAt: string | null;
+  maxUses: number | null;
+  isActive: boolean;
+}
