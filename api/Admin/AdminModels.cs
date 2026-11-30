@@ -20,7 +20,7 @@ public record ProductListItemDto(
 public record ProductDetailDto(
     int Id, string Name, string Slug, string Description,
     decimal Price, decimal? PreviousPrice, bool IsOnSale, int Stock,
-    string ManufacturerName, string? ManufacturerLogoPath,
+    string ManufacturerName, string? ManufacturerLogoPath, string Model,
     int CategoryId, int SubcategoryId,
     IReadOnlyList<string> DeliveryMethods,
     IReadOnlyList<ImageDto> Images,
@@ -95,6 +95,9 @@ public class ProductForm
 
     [StringLength(100, ErrorMessage = "Manufacturer name cannot exceed 100 characters.")]
     public string? ManufacturerName { get; set; }
+
+    [StringLength(100, ErrorMessage = "Model cannot exceed 100 characters.")]
+    public string? Model { get; set; }
 
     [Required(ErrorMessage = "Please select a subcategory.")]
     [Range(1, int.MaxValue, ErrorMessage = "Please select a valid subcategory.")]

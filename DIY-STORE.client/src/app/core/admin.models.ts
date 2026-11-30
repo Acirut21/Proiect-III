@@ -49,6 +49,7 @@ export interface ProductDetail {
   stock: number;
   manufacturerName: string;
   manufacturerLogoPath: string | null;
+  model: string;
   categoryId: number;
   subcategoryId: number;
   deliveryMethods: DeliveryMethodName[];

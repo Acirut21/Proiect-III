@@ -1,0 +1,49 @@
+<h1 class="h3 fw-bold mb-4">My Orders</h1>
+
+@if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+
+@if (orders(); as list) {
+  @if (list.length === 0) {
+    <div class="card shadow-sm p-5 text-center">
+      <p class="lead text-muted mb-4">You have not placed any orders yet.</p>
+      <div><a routerLink="/products" class="btn btn-warning">Shop Now</a></div>
+    </div>
+  } @else {
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Order</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Delivery</th>
+              <th>Status</th>
+              <th class="text-end">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of list; track order.id) {
+              <tr>
+                <td class="fw-semibold">#{{ order.id }}</td>
+                <td>{{ order.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                <td>{{ order.itemCount }}</td>
+                <td>{{ order.deliveryMethod === 'Courier' ? 'Courier' : 'Store pickup' }}</td>
+                <td><span class="badge text-bg-warning">{{ order.status }}</span></td>
+                <td class="text-end text-nowrap">{{ order.total | number: '1.2-2' }} RON</td>
+                <td class="text-end">
+                  <a [routerLink]="['/orders', order.id]" class="btn btn-outline-secondary btn-sm">Details</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+} @else if (!error()) {
+  <p class="text-muted">Loading...</p>
+}

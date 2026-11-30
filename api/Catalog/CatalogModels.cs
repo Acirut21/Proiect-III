@@ -28,12 +28,15 @@ public record SpecificationItemDto(string Name, string Value);
 public record ProductDetailPageDto(
     int Id, string Name, string Slug, string Description,
     decimal Price, decimal? PreviousPrice, bool IsOnSale, int Stock,
-    string ManufacturerName, string? ManufacturerLogoPath,
+    string ManufacturerName, string? ManufacturerLogoPath, string Model,
     NamedSlugDto Category, NamedSlugDto Subcategory,
     IReadOnlyList<string> DeliveryMethods,
     IReadOnlyList<string> Images,
     IReadOnlyList<SpecificationItemDto> Specifications,
     IReadOnlyList<ProductCardDto> Similar);
+
+/// <summary>Valorile existente, pentru sugestiile din panoul de filtre.</summary>
+public record FilterOptionsDto(IReadOnlyList<string> Suppliers, IReadOnlyList<string> Models);
 
 public record HomeDto(
     IReadOnlyList<PublicCategoryDto> Categories,

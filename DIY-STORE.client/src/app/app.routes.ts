@@ -39,6 +39,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/checkout/checkout').then(m => m.Checkout),
   },
   {
+    path: 'orders',
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/orders/my-orders').then(m => m.MyOrders),
+  },
+  {
     path: 'orders/:id',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/orders/order-details').then(m => m.OrderDetails),

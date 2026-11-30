@@ -49,6 +49,7 @@ export interface ProductDetailPage {
   stock: number;
   manufacturerName: string;
   manufacturerLogoPath: string | null;
+  model: string;
   category: NamedSlug;
   subcategory: NamedSlug;
   deliveryMethods: ('Courier' | 'StorePickup')[];
@@ -72,4 +73,11 @@ export interface ProductQuery {
   perPage?: string;
   page?: string;
   q?: string;
+  /** Filtrul avansat, serializat (vezi product-filter.ts). */
+  filter?: string;
+}
+
+export interface FilterOptions {
+  suppliers: string[];
+  models: string[];
 }

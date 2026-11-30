@@ -6,6 +6,7 @@ import { catchError, merge, of, switchMap, tap } from 'rxjs';
 import { CatalogApi } from '../../core/catalog-api';
 import { ProductPage, ProductQuery, PublicCategory } from '../../core/catalog.models';
 import { extractErrors } from '../../core/http-errors';
+import { FilterPanel } from './filter-panel';
 import { ProductCard } from '../../shared/product-card/product-card';
 
 /**
@@ -15,7 +16,7 @@ import { ProductCard } from '../../shared/product-card/product-card';
  */
 @Component({
   selector: 'app-product-list',
-  imports: [ReactiveFormsModule, RouterLink, ProductCard],
+  imports: [ReactiveFormsModule, RouterLink, ProductCard, FilterPanel],
   templateUrl: './product-list.html',
 })
 export class ProductList {
@@ -31,6 +32,9 @@ export class ProductList {
   protected readonly page = signal<ProductPage | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly categories = signal<PublicCategory[]>([]);
+  protected readonly activeFilter = signal('');
+  protected readonly suppliers = signal<string[]>([]);
+  protected readonly models = signal<string[]>([]);
 
   protected readonly filters = this.fb.group({
     perPage: ['12'],
@@ -43,6 +47,14 @@ export class ProductList {
   private current: Params = {};
 
   constructor() {
+    this.api.filterOptions().subscribe({
+      next: options => {
+        this.suppliers.set(options.suppliers);
+        this.models.set(options.models);
+      },
+      error: () => undefined,
+    });
+
     if (this.isPromotions) {
       this.api.categories().subscribe({ next: list => this.categories.set(list), error: () => undefined });
     }
@@ -60,6 +72,7 @@ export class ProductList {
       .pipe(
         tap(query => {
           this.current = query;
+          this.activeFilter.set(query['filter'] ?? '');
           this.error.set(null);
           this.page.set(null);
           this.filters.patchValue({
@@ -122,6 +135,15 @@ export class ProductList {
     if (minPrice) query['minPrice'] = minPrice;
     if (maxPrice) query['maxPrice'] = maxPrice;
 
+    if (this.current['filter']) query['filter'] = this.current['filter'];
+
     void this.router.navigate([], { relativeTo: this.route, queryParams: query });
+  }
+
+  /** Filtrul avansat se aplica din panou; revine la prima pagina. */
+  protected applyFilter(text: string): void {
+    const { filter: _old, ...rest } = this.current;
+    this.current = text ? { ...rest, filter: text } : rest;
+    this.apply();
   }
 }

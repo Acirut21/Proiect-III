@@ -261,6 +261,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         product.IsOnSale = form.IsOnSale;
         product.Stock = form.Stock!.Value;
         product.ManufacturerName = form.ManufacturerName?.Trim() ?? "";
+        product.Model = form.Model?.Trim() ?? "";
         product.SubcategoryId = form.SubcategoryId!.Value;
         product.DeliveryMethods = delivery;
     }
@@ -307,7 +308,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
     private static ProductDetailDto ToDetail(Product p) => new(
         p.Id, p.Name, p.Slug, p.Description,
         p.Price, p.PreviousPrice, p.IsOnSale, p.Stock,
-        p.ManufacturerName, p.ManufacturerLogoPath,
+        p.ManufacturerName, p.ManufacturerLogoPath, p.Model,
         p.Subcategory?.CategoryId ?? 0, p.SubcategoryId,
         DeliveryNames(p.DeliveryMethods),
         p.Images.OrderBy(i => i.SortOrder).Select(i => new ImageDto(i.Id, i.Path)).ToList(),

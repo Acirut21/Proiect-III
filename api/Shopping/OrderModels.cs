@@ -37,6 +37,9 @@ public record OrderDto(
     decimal Subtotal, decimal Discount, string? BonusCode, decimal ShippingCost, decimal Total,
     IReadOnlyList<OrderItemDto> Items);
 
+public record OrderSummaryDto(
+    int Id, DateTime CreatedAt, string Status, string DeliveryMethod, int ItemCount, decimal Total);
+
 public static class OrderMapping
 {
     public static OrderDto ToDto(this Order o) =>

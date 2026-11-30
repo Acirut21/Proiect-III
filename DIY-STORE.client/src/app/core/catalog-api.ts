@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  FilterOptions,
   HomeData,
   ProductDetailPage,
   ProductPage,
@@ -32,6 +33,10 @@ export class CatalogApi {
 
   promotions(query: ProductQuery): Observable<ProductPage> {
     return this.http.get<ProductPage>('/api/catalog/promotions', { params: toParams(query) });
+  }
+
+  filterOptions(): Observable<FilterOptions> {
+    return this.http.get<FilterOptions>('/api/catalog/filter-options');
   }
 
   search(q: string): Observable<ProductPage> {

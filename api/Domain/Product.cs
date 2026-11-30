@@ -19,6 +19,9 @@ public class Product
     /// <summary>Cum poate fi livrat produsul (curier, ridicare din magazin sau ambele).</summary>
     public DeliveryMethod DeliveryMethods { get; set; } = DeliveryMethod.Courier;
 
+    /// <summary>Modelul produsului (de exemplu "GSB 13 RE"); folosit la filtrare. Poate fi gol.</summary>
+    public string Model { get; set; } = "";
+
     /// <summary>Producatorul produsului; in aplicatie joaca si rolul de "furnizor".</summary>
     public string ManufacturerName { get; set; } = "";
     public string? ManufacturerLogoPath { get; set; }

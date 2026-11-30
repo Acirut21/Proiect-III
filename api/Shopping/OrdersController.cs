@@ -18,6 +18,29 @@ public class OrdersController(AppDbContext db, CartCalculator calculator) : Cont
 
     private ActionResult Fail(params string[] messages) => BadRequest(new ErrorResponse(messages));
 
+    /// <summary>Comenzile utilizatorului, cele mai recente primele.</summary>
+    [HttpGet]
+    public async Task<ActionResult<List<OrderSummaryDto>>> List()
+    {
+        var userId = User.UserId();
+        var orders = await db.Orders
+            .AsNoTracking()
+            .Where(o => o.UserId == userId)
+            .OrderByDescending(o => o.CreatedAt)
+            .ThenByDescending(o => o.Id)
+            .Select(o => new
+            {
+                o.Id, o.CreatedAt, o.Status, o.DeliveryMethod, o.Total,
+                ItemCount = o.Items.Sum(i => i.Quantity)
+            })
+            .ToListAsync();
+
+        return orders
+            .Select(o => new OrderSummaryDto(
+                o.Id, o.CreatedAt, o.Status, o.DeliveryMethod.ToNames().FirstOrDefault() ?? "", o.ItemCount, o.Total))
+            .ToList();
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderDto>> Get(int id)
     {

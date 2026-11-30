@@ -42,3 +42,12 @@ export interface Order {
   total: number;
   items: OrderItem[];
 }
+
+export interface OrderSummary {
+  id: number;
+  createdAt: string;
+  status: string;
+  deliveryMethod: DeliveryMethodName;
+  itemCount: number;
+  total: number;
+}

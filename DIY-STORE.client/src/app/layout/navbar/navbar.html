@@ -28,6 +28,8 @@
 
         <ul class="dropdown-menu dropdown-menu-end" [class.show]="menuOpen()" data-bs-popper="static">
           @if (auth.isLoggedIn()) {
+            <li><a class="dropdown-item" routerLink="/orders" (click)="closeMenu()">My orders</a></li>
+            <li><hr class="dropdown-divider"></li>
             <li>
               <button type="button" class="dropdown-item text-danger" (click)="logout()">Log out</button>
             </li>

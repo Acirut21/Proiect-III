@@ -26,6 +26,7 @@ type Field =
   | 'stock'
   | 'subcategoryId'
   | 'manufacturerName'
+  | 'model'
   | 'delivery';
 
 type SpecGroup = FormGroup<{ name: FormControl<string>; value: FormControl<string> }>;
@@ -65,6 +66,9 @@ const MESSAGES: Record<Field, Record<string, string>> = {
   },
   manufacturerName: {
     maxlength: 'Manufacturer name cannot exceed 100 characters.',
+  },
+  model: {
+    maxlength: 'Model cannot exceed 100 characters.',
   },
   delivery: {
     required: 'Select at least one delivery method.',
@@ -120,6 +124,7 @@ export class ProductForm {
     ]),
     subcategoryId: this.fb.control<number | null>(null, Validators.required),
     manufacturerName: ['', Validators.maxLength(100)],
+    model: ['', Validators.maxLength(100)],
     isOnSale: [false],
     delivery: this.fb.group({ courier: [true], storePickup: [false] }, { validators: atLeastOneDelivery }),
     specifications: this.fb.array<SpecGroup>([]),
@@ -143,6 +148,7 @@ export class ProductForm {
             stock: product.stock,
             subcategoryId: product.subcategoryId,
             manufacturerName: product.manufacturerName,
+            model: product.model,
             isOnSale: product.isOnSale,
             delivery: {
               courier: product.deliveryMethods.includes('Courier'),
@@ -229,6 +235,7 @@ export class ProductForm {
     data.append('IsOnSale', String(value.isOnSale));
     data.append('Stock', String(value.stock));
     data.append('ManufacturerName', value.manufacturerName.trim());
+    data.append('Model', value.model.trim());
     data.append('SubcategoryId', String(value.subcategoryId));
 
     const delivery: DeliveryMethodName[] = [];

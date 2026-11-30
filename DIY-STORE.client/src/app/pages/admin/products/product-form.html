@@ -87,6 +87,16 @@
         }
       </div>
 
+      <div class="mb-3">
+        <label for="model" class="form-label">Model</label>
+        <input id="model" type="text" class="form-control" formControlName="model"
+               [class.is-invalid]="!!error('model')">
+        <div class="form-text">Optional. Used by the product filters (for example "GSB 13 RE").</div>
+        @if (error('model'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
       <div class="row g-3 mb-3">
         <div class="col">
           <label for="manufacturerName" class="form-label">Manufacturer / Supplier Name</label>

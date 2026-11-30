@@ -39,6 +39,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         b.Property(x => x.Name).HasMaxLength(200);
         b.Property(x => x.Slug).HasMaxLength(250);
         b.Property(x => x.Description).HasMaxLength(2000);
+        b.Property(x => x.Model).HasMaxLength(100);
         b.Property(x => x.ManufacturerName).HasMaxLength(100);
         b.Property(x => x.ManufacturerLogoPath).HasMaxLength(300);
         b.Property(x => x.Price).HasColumnType("decimal(18,2)");

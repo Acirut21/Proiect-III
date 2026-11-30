@@ -74,18 +74,46 @@ public class CatalogController(AppDbContext db) : ControllerBase
     [HttpGet("products")]
     public async Task<ActionResult<ProductPageDto>> Products(
         string? cat, string? sub, decimal? minPrice, decimal? maxPrice,
-        bool onSale = false, int perPage = DefaultPageSize, int page = 1)
+        bool onSale = false, int perPage = DefaultPageSize, int page = 1, string? filter = null)
     {
+        if (!ProductFilter.TryParse(filter, out var parsed, out var problem))
+            return BadRequest(new ErrorResponse([problem!]));
+
         var title = await TitleAsync(cat, sub);
-        return await PageAsync(db.Products.AsNoTracking(), cat, sub, minPrice, maxPrice, onSale, perPage, page, title);
+        return await PageAsync(db.Products.AsNoTracking(), cat, sub, minPrice, maxPrice, onSale, parsed, perPage, page, title);
     }
 
     /// <summary>Produsele la reducere, optional pe o singura categorie (pagina Promotions).</summary>
     [HttpGet("promotions")]
     public async Task<ActionResult<ProductPageDto>> Promotions(
-        string? cat, decimal? minPrice, decimal? maxPrice, int perPage = DefaultPageSize, int page = 1)
+        string? cat, decimal? minPrice, decimal? maxPrice, int perPage = DefaultPageSize, int page = 1,
+        string? filter = null)
     {
-        return await PageAsync(db.Products.AsNoTracking(), cat, null, minPrice, maxPrice, true, perPage, page, "Promotions");
+        if (!ProductFilter.TryParse(filter, out var parsed, out var problem))
+            return BadRequest(new ErrorResponse([problem!]));
+
+        return await PageAsync(db.Products.AsNoTracking(), cat, null, minPrice, maxPrice, true, parsed, perPage, page, "Promotions");
+    }
+
+    /// <summary>Furnizorii si modelele existente, ca sugestii in panoul de filtre.</summary>
+    [HttpGet("filter-options")]
+    public async Task<ActionResult<FilterOptionsDto>> FilterOptions()
+    {
+        var suppliers = await db.Products.AsNoTracking()
+            .Where(p => p.ManufacturerName != "")
+            .Select(p => p.ManufacturerName)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+
+        var models = await db.Products.AsNoTracking()
+            .Where(p => p.Model != "")
+            .Select(p => p.Model)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+
+        return new FilterOptionsDto(suppliers, models);
     }
 
     /// <summary>
@@ -136,7 +164,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
         return new ProductDetailPageDto(
             p.Id, p.Name, p.Slug, p.Description,
             p.Price, p.PreviousPrice, p.IsOnSale, p.Stock,
-            p.ManufacturerName, p.ManufacturerLogoPath,
+            p.ManufacturerName, p.ManufacturerLogoPath, p.Model,
             new NamedSlugDto(category.Name, category.Slug),
             new NamedSlugDto(p.Subcategory.Name, p.Subcategory.Slug),
             DeliveryNames(p.DeliveryMethods),
@@ -180,7 +208,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
 
     private static async Task<ActionResult<ProductPageDto>> PageAsync(
         IQueryable<Product> products, string? cat, string? sub, decimal? minPrice, decimal? maxPrice,
-        bool onSale, int perPage, int page, string title)
+        bool onSale, ProductFilter? filter, int perPage, int page, string title)
     {
         if (!PageSizes.Contains(perPage)) perPage = DefaultPageSize;
         if (page < 1) page = 1;
@@ -196,6 +224,8 @@ public class CatalogController(AppDbContext db) : ControllerBase
             products = products.Where(p => p.Price <= maxPrice);
         if (onSale)
             products = products.Where(p => p.IsOnSale);
+        if (filter is not null)
+            products = filter.Apply(products);
 
         var total = await products.CountAsync();
         var items = await products
