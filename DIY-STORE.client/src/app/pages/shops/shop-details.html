@@ -1,0 +1,22 @@
+@if (notFound()) {
+  <div class="alert alert-warning">This shop does not exist.</div>
+} @else if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+} @else if (shop(); as s) {
+  <div class="card shadow-sm mx-auto" style="max-width:640px;">
+    @if (s.imagePath) {
+      <img [src]="'/images/' + s.imagePath" [alt]="s.city" class="card-img-top" style="max-height:280px;object-fit:cover;">
+    }
+    <div class="card-body">
+      <h1 class="h3">DIY STORE {{ s.city }}</h1>
+      <p class="mb-2">📍 {{ s.address }}, {{ s.city }}</p>
+      <p class="mb-2">🕒 {{ s.hours }}</p>
+      <p class="mb-2">📞 {{ s.phone }}</p>
+      <p class="mb-0">✉ <a [href]="'mailto:' + s.email">{{ s.email }}</a></p>
+    </div>
+  </div>
+} @else {
+  <p class="text-muted">Loading...</p>
+}
+
+<a routerLink="/shops" class="btn btn-outline-secondary mt-3">← All shops</a>

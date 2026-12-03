@@ -63,6 +63,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         };
         Apply(product, form, check.Delivery);
         product.Specifications = BuildSpecifications(form);
+        product.ShopAvailability = BuildAvailability(form);
 
         var saved = new List<string>();
         try
@@ -98,6 +99,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         var product = await db.Products
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.ShopAvailability)
             .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -119,6 +121,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         db.ProductSpecifications.RemoveRange(product.Specifications.ToList());
         product.Specifications.Clear();
         product.Specifications.AddRange(BuildSpecifications(form));
+        SyncAvailability(product, form);
 
         var saved = new List<string>();
         string? oldLogo = null;
@@ -230,6 +233,14 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
             }
         }
 
+        var shopIds = form.ShopAvailability.Select(a => a.ShopId).Distinct().ToList();
+        if (shopIds.Count > 0)
+        {
+            var known = await db.Shops.CountAsync(s => shopIds.Contains(s.Id));
+            if (known != shopIds.Count)
+                errors.Add("One of the selected shops does not exist.");
+        }
+
         var newImages = form.Images.Where(f => f.Length > 0).ToList();
         var logo = form.ManufacturerLogo is { Length: > 0 } ? form.ManufacturerLogo : null;
 
@@ -266,6 +277,34 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         product.DeliveryMethods = delivery;
     }
 
+    private static List<ProductShopAvailability> BuildAvailability(ProductForm form) =>
+        form.ShopAvailability
+            .GroupBy(a => a.ShopId)
+            .Select(g => new ProductShopAvailability { ShopId = g.Key, InStock = g.Last().InStock })
+            .ToList();
+
+    /// <summary>
+    /// Aduce disponibilitatea pe magazine la lista din formular, pe loc: cheia (produs, magazin) nu poate fi
+    /// stearsa si recreata in aceeasi salvare, deci randurile existente se actualizeaza.
+    /// </summary>
+    private void SyncAvailability(Product product, ProductForm form)
+    {
+        var wanted = BuildAvailability(form);
+        var wantedIds = wanted.Select(a => a.ShopId).ToHashSet();
+
+        foreach (var gone in product.ShopAvailability.Where(a => !wantedIds.Contains(a.ShopId)).ToList())
+            db.ProductShopAvailabilities.Remove(gone);
+
+        foreach (var item in wanted)
+        {
+            var existing = product.ShopAvailability.FirstOrDefault(a => a.ShopId == item.ShopId);
+            if (existing is null)
+                product.ShopAvailability.Add(item);
+            else
+                existing.InStock = item.InStock;
+        }
+    }
+
     private static List<ProductSpecification> BuildSpecifications(ProductForm form) =>
         form.Specifications
             .Where(s => !string.IsNullOrWhiteSpace(s.Name) && !string.IsNullOrWhiteSpace(s.Value))
@@ -299,6 +338,7 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
             .Include(p => p.Subcategory)
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.ShopAvailability)
             .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -312,7 +352,8 @@ public class AdminProductsController(AppDbContext db, IImageStorage images) : Co
         p.Subcategory?.CategoryId ?? 0, p.SubcategoryId,
         DeliveryNames(p.DeliveryMethods),
         p.Images.OrderBy(i => i.SortOrder).Select(i => new ImageDto(i.Id, i.Path)).ToList(),
-        p.Specifications.OrderBy(s => s.Id).Select(s => new SpecificationDto(s.Name, s.Value)).ToList());
+        p.Specifications.OrderBy(s => s.Id).Select(s => new SpecificationDto(s.Name, s.Value)).ToList(),
+        p.ShopAvailability.OrderBy(a => a.ShopId).Select(a => new ShopAvailabilityDto(a.ShopId, a.InStock)).ToList());
 
     private static List<string> DeliveryNames(DeliveryMethod methods) =>
         DeliveryByName

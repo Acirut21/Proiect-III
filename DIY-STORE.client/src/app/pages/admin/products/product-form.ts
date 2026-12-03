@@ -13,6 +13,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { AdminApi } from '../../../core/admin-api';
 import { CategoryDto, DeliveryMethodName, ProductDetail } from '../../../core/admin.models';
+import { ShopsApi } from '../../../core/shops-api';
+import { Shop } from '../../../core/shops.models';
 import { Flash } from '../../../core/flash';
 import { isNotFound, messageFor, notBlank, wholeNumber } from '../../../core/form-helpers';
 import { extractErrors } from '../../../core/http-errors';
@@ -75,6 +77,13 @@ const MESSAGES: Record<Field, Record<string, string>> = {
   },
 };
 
+function toggled(set: ReadonlySet<number>, id: number, on: boolean): ReadonlySet<number> {
+  const next = new Set(set);
+  if (on) next.add(id);
+  else next.delete(id);
+  return next;
+}
+
 /** Cel putin o modalitate de livrare trebuie bifata. */
 const atLeastOneDelivery: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
   const value = group.value as { courier: boolean; storePickup: boolean };
@@ -89,6 +98,7 @@ const atLeastOneDelivery: ValidatorFn = (group: AbstractControl): ValidationErro
 })
 export class ProductForm {
   private readonly api = inject(AdminApi);
+  private readonly shopsApi = inject(ShopsApi);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -100,6 +110,10 @@ export class ProductForm {
   protected readonly categories = signal<CategoryDto[]>([]);
   protected readonly hasSubcategories = computed(() => this.categories().some(c => c.subcategories.length > 0));
   protected readonly current = signal<ProductDetail | null>(null);
+  protected readonly shops = signal<Shop[]>([]);
+  /** Magazine bifate (produsul se gaseste acolo) si, din ele, cele unde e pe stoc. */
+  protected readonly carried = signal<ReadonlySet<number>>(new Set());
+  protected readonly inStock = signal<ReadonlySet<number>>(new Set());
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
   protected readonly errors = signal<string[]>([]);
@@ -133,10 +147,12 @@ export class ProductForm {
   constructor() {
     forkJoin({
       categories: this.api.categories(),
+      shops: this.shopsApi.list(),
       product: this.productId === null ? of(null) : this.api.product(this.productId),
     }).subscribe({
-      next: ({ categories, product }) => {
+      next: ({ categories, shops, product }) => {
         this.categories.set(categories);
+        this.shops.set(shops);
 
         if (product) {
           this.current.set(product);
@@ -155,6 +171,8 @@ export class ProductForm {
               storePickup: product.deliveryMethods.includes('StorePickup'),
             },
           });
+          this.carried.set(new Set(product.shopAvailability.map(a => a.shopId)));
+          this.inStock.set(new Set(product.shopAvailability.filter(a => a.inStock).map(a => a.shopId)));
           for (const spec of product.specifications) this.addSpecification(spec.name, spec.value);
         }
 
@@ -200,6 +218,16 @@ export class ProductForm {
 
   protected removeSpecification(index: number): void {
     this.specifications.removeAt(index);
+  }
+
+  protected toggleCarried(shopId: number, on: boolean): void {
+    this.carried.update(set => toggled(set, shopId, on));
+    // Un produs bifat intr-un magazin e implicit pe stoc; debifat, nu mai are stare de stoc
+    this.inStock.update(set => toggled(set, shopId, on));
+  }
+
+  protected toggleInStock(shopId: number, on: boolean): void {
+    this.inStock.update(set => toggled(set, shopId, on));
   }
 
   protected addImageRow(): void {
@@ -251,6 +279,11 @@ export class ProductForm {
         data.append(`Specifications[${index}].Name`, spec.name);
         data.append(`Specifications[${index}].Value`, spec.value);
       });
+
+    [...this.carried()].forEach((shopId, index) => {
+      data.append(`ShopAvailability[${index}].ShopId`, String(shopId));
+      data.append(`ShopAvailability[${index}].InStock`, String(this.inStock().has(shopId)));
+    });
 
     for (const row of this.imageRows()) {
       if (row.file) data.append('Images', row.file);

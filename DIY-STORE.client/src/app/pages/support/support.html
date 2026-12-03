@@ -1,0 +1,28 @@
+<h1 class="h3 mb-4">Customer Support</h1>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <app-contact-form />
+  </div>
+
+  <div class="col-lg-6">
+    <h2 class="h4 mb-3">Frequently Asked Questions</h2>
+    <div class="accordion">
+      @for (item of faq; track item.question; let i = $index) {
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button type="button" class="accordion-button" [class.collapsed]="open() !== i"
+                    [attr.aria-expanded]="open() === i" (click)="toggle(i)">
+              {{ item.question }}
+            </button>
+          </h3>
+          @if (open() === i) {
+            <div class="accordion-collapse show">
+              <div class="accordion-body">{{ item.answer }}</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

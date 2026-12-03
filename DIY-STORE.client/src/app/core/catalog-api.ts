@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   FilterOptions,
+  Review,
+  ReviewRequest,
   HomeData,
   ProductDetailPage,
   ProductPage,
@@ -33,6 +35,10 @@ export class CatalogApi {
 
   promotions(query: ProductQuery): Observable<ProductPage> {
     return this.http.get<ProductPage>('/api/catalog/promotions', { params: toParams(query) });
+  }
+
+  addReview(request: ReviewRequest): Observable<Review> {
+    return this.http.post<Review>('/api/reviews', request);
   }
 
   filterOptions(): Observable<FilterOptions> {

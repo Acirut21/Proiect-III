@@ -159,6 +159,24 @@ public class CatalogController(AppDbContext db) : ControllerBase
             .Take(SimilarCount)
             .ToListAsync();
 
+        var reviews = await db.Reviews
+            .AsNoTracking()
+            .Where(r => r.ProductId == p.Id)
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .Select(r => new ReviewDto(r.Id, r.User!.UserName ?? "", r.Rating, r.Title, r.Comment, r.CreatedAt))
+            .ToListAsync();
+
+        // Toate magazinele; produsul e "In Stock" doar unde are intrare cu stoc, altfel "Unavailable"
+        var shops = await db.Shops.AsNoTracking().OrderBy(s => s.Id).ToListAsync();
+        var inStockByShop = await db.ProductShopAvailabilities
+            .AsNoTracking()
+            .Where(a => a.ProductId == p.Id)
+            .ToDictionaryAsync(a => a.ShopId, a => a.InStock);
+        var shopStock = shops
+            .Select(s => new ShopStockDto(s.Id, s.City, s.Address, s.Phone, inStockByShop.GetValueOrDefault(s.Id)))
+            .ToList();
+
         var category = p.Subcategory.Category;
 
         return new ProductDetailPageDto(
@@ -170,7 +188,9 @@ public class CatalogController(AppDbContext db) : ControllerBase
             DeliveryNames(p.DeliveryMethods),
             p.Images.OrderBy(i => i.SortOrder).Select(i => i.Path).ToList(),
             p.Specifications.OrderBy(s => s.Id).Select(s => new SpecificationItemDto(s.Name, s.Value)).ToList(),
-            similar.Select(s => s.ToCard()).ToList());
+            similar.Select(s => s.ToCard()).ToList(),
+            reviews,
+            shopStock);
     }
 
     // ── Ajutoare ─────────────────────────────────────────────────────────────

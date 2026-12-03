@@ -1,0 +1,25 @@
+<div class="text-center mb-5">
+  <h1>About DIY Store</h1>
+  <p class="lead">DIY Store is your trusted partner for high-quality tools and home improvement products. We are dedicated to providing our customers with the best selection of professional and consumer-grade tools to empower creativity and efficiency in every project.</p>
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <h2 class="h3">Our Mission</h2>
+    <p>Our mission is to support DIY enthusiasts, professionals, and hobbyists alike by offering reliable, high-quality tools at competitive prices. We aim to make every project easier, safer, and more enjoyable.</p>
+  </div>
+  <div class="col-md-6">
+    <h2 class="h3">Our History</h2>
+    @for (event of history; track event.title) {
+      <div class="mb-3">
+        <h3 class="h6 mb-1">{{ event.title }}</h3>
+        <p class="mb-0">{{ event.text }}</p>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="text-center">
+  <h2 class="h3">Why Choose Us?</h2>
+  <p>At DIY Store, quality, reliability, and customer satisfaction are our top priorities. We carefully select every product and brand to ensure that our customers receive the best value and performance.</p>
+</div>

@@ -29,4 +29,5 @@ public class Product
     public Subcategory? Subcategory { get; set; }
     public List<ProductImage> Images { get; set; } = [];
     public List<ProductSpecification> Specifications { get; set; } = [];
+    public List<ProductShopAvailability> ShopAvailability { get; set; } = [];
 }

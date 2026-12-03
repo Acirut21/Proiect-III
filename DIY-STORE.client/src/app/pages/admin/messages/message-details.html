@@ -1,0 +1,21 @@
+@if (notFound()) {
+  <div class="alert alert-warning">This message no longer exists.</div>
+} @else if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+} @else if (message(); as m) {
+  <div class="card shadow-sm p-4" style="max-width:720px;">
+    <h1 class="h4">{{ m.subject }}</h1>
+    <p class="text-muted mb-3">
+      From <strong>{{ m.name }}</strong> ({{ m.email }}) · {{ m.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+    </p>
+    <p style="white-space:pre-line;" data-testid="message-body">{{ m.message }}</p>
+    <div class="d-flex gap-2 mt-3">
+      <a [href]="replyLink(m)" class="btn btn-warning">Reply via Email</a>
+      <button type="button" class="btn btn-outline-danger" (click)="remove()">Delete</button>
+    </div>
+  </div>
+} @else {
+  <p class="text-muted">Loading...</p>
+}
+
+<a routerLink="/admin/messages" class="btn btn-outline-secondary mt-3">← Back to Messages</a>

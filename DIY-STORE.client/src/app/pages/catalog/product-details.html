@@ -116,6 +116,100 @@
     }
   </div>
 
+  @if (p.shops.length > 0) {
+    <div class="card shadow-sm p-4 mb-4" data-testid="store-availability">
+      <h4 class="fw-bold mb-3">🏪 Available in Physical Stores</h4>
+      @for (shop of p.shops; track shop.shopId) {
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <strong>{{ shop.city }}</strong>
+            <div class="small text-muted">{{ shop.address }} · {{ shop.phone }}</div>
+          </div>
+          @if (shop.inStock) {
+            <span class="badge text-bg-success">In Stock</span>
+          } @else {
+            <span class="badge text-bg-secondary">Unavailable</span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div class="card shadow-sm p-4 mb-4">
+    <h4 class="fw-bold mb-4">Reviews ({{ reviews().length }})</h4>
+
+    @if (reviewSuccess()) {
+      <div class="alert alert-success" role="status">{{ reviewSuccess() }}</div>
+    }
+
+    @if (reviews().length === 0) {
+      <p class="text-muted">No reviews yet. Be the first!</p>
+    }
+    <div class="row g-3 mb-4">
+      @for (review of reviews(); track review.id) {
+        <div class="col-12">
+          <div class="card border-0 bg-light rounded-3 p-3" data-testid="review">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <strong>{{ review.userName }}</strong>
+                <div class="text-warning my-1" [attr.aria-label]="review.rating + ' out of 5'">
+                  @for (n of stars; track n) { <span>{{ n <= review.rating ? '★' : '☆' }}</span> }
+                </div>
+                <strong class="small">{{ review.title }}</strong>
+                <p class="mb-0 text-secondary small" style="white-space:pre-line;">{{ review.comment }}</p>
+              </div>
+              <span class="text-muted small text-nowrap ms-3">{{ review.createdAt | date: 'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (auth.isLoggedIn()) {
+      <div class="border-top pt-4">
+        <h5 class="fw-bold mb-3">Write a Review</h5>
+        @for (message of reviewErrors(); track message) {
+          <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+        }
+        <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="rating" class="form-label fw-semibold">Rating <span class="text-danger">*</span></label>
+              <select id="rating" class="form-select" formControlName="rating" [class.is-invalid]="reviewError('rating')">
+                <option value="">– Select –</option>
+                @for (n of [5, 4, 3, 2, 1]; track n) { <option [value]="n">{{ n }} ★</option> }
+              </select>
+              @if (reviewError('rating'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+            </div>
+            <div class="col-md-9">
+              <label for="review-title" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+              <input id="review-title" type="text" class="form-control" formControlName="title" maxlength="150"
+                     placeholder="Summarize your experience" [class.is-invalid]="reviewError('title')">
+              <div class="form-text">2–150 characters</div>
+              @if (reviewError('title'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+            </div>
+            <div class="col-12">
+              <label for="review-comment" class="form-label fw-semibold">Comment <span class="text-danger">*</span></label>
+              <textarea id="review-comment" rows="3" class="form-control" formControlName="comment" maxlength="1000"
+                        placeholder="Share your experience with this product" [class.is-invalid]="reviewError('comment')"></textarea>
+              <div class="form-text">5–1000 characters</div>
+              @if (reviewError('comment'); as message) { <div class="invalid-feedback">{{ message }}</div> }
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-warning px-4" [disabled]="reviewBusy()">
+                {{ reviewBusy() ? 'Submitting...' : 'Submit Review' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    } @else {
+      <p class="text-muted small mb-0 border-top pt-3">
+        <a routerLink="/login" [queryParams]="{ returnUrl: '/products/' + p.slug }">Log in</a> to write a review.
+      </p>
+    }
+  </div>
+
   @if (p.similar.length > 0) {
     <div class="card shadow-sm p-4 mb-4">
       <h4 class="fw-bold mb-4">Similar Products</h4>

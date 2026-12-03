@@ -38,6 +38,11 @@ export interface SpecificationDto {
 /** Valorile acceptate de API pentru modalitatea de livrare. */
 export type DeliveryMethodName = 'Courier' | 'StorePickup';
 
+export interface ShopAvailability {
+  shopId: number;
+  inStock: boolean;
+}
+
 export interface ProductDetail {
   id: number;
   name: string;
@@ -55,6 +60,7 @@ export interface ProductDetail {
   deliveryMethods: DeliveryMethodName[];
   images: ProductImageDto[];
   specifications: SpecificationDto[];
+  shopAvailability: ShopAvailability[];
 }
 
 export interface BonusCodeDto {

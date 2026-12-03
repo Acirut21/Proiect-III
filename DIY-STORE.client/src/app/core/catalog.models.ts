@@ -38,6 +38,30 @@ export interface NamedSlug {
   slug: string;
 }
 
+export interface Review {
+  id: number;
+  userName: string;
+  rating: number;
+  title: string;
+  comment: string;
+  createdAt: string;
+}
+
+export interface ReviewRequest {
+  productId: number;
+  rating: number;
+  title: string;
+  comment: string;
+}
+
+export interface ShopStock {
+  shopId: number;
+  city: string;
+  address: string;
+  phone: string;
+  inStock: boolean;
+}
+
 export interface ProductDetailPage {
   id: number;
   name: string;
@@ -56,6 +80,8 @@ export interface ProductDetailPage {
   images: string[];
   specifications: { name: string; value: string }[];
   similar: ProductCard[];
+  reviews: Review[];
+  shops: ShopStock[];
 }
 
 export interface HomeData {

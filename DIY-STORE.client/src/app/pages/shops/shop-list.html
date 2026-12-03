@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Our Stores in Romania</h1>
+  @if (auth.isAdmin()) {
+    <a routerLink="/admin/shops/new" class="btn btn-warning">+ Add Shop</a>
+  }
+</div>
+
+@if (success()) {
+  <div class="alert alert-success" role="status">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+
+@if (shops(); as list) {
+  @if (list.length === 0) {
+    <p class="text-muted">No shops found.</p>
+  }
+  <div class="row g-4">
+    @for (shop of list; track shop.id) {
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100" data-testid="shop-card">
+          @if (shop.imagePath) {
+            <img [src]="'/images/' + shop.imagePath" [alt]="shop.city" class="card-img-top" style="height:160px;object-fit:cover;">
+          }
+          <div class="card-body">
+            <h2 class="h5">{{ shop.city }}</h2>
+            <p class="mb-1">📍 {{ shop.address }}</p>
+            <p class="mb-1">🕒 {{ shop.hours }}</p>
+            <p class="mb-1">📞 {{ shop.phone }}</p>
+            <p class="mb-0">✉ <a [href]="'mailto:' + shop.email">{{ shop.email }}</a></p>
+          </div>
+          <div class="card-footer bg-white d-flex gap-2">
+            <a [routerLink]="['/shops', shop.slug]" class="btn btn-sm btn-outline-dark">Details</a>
+            @if (auth.isAdmin()) {
+              <a [routerLink]="['/admin/shops', shop.id, 'edit']" class="btn btn-sm btn-outline-warning">Edit</a>
+              <a [routerLink]="['/admin/shops', shop.id, 'delete']" class="btn btn-sm btn-outline-danger">Delete</a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (!error()) {
+  <p class="text-muted">Loading...</p>
+}

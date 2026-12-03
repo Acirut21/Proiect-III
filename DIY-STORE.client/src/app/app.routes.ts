@@ -30,6 +30,27 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/catalog/category-page').then(m => m.CategoryPage),
   },
   {
+    path: 'shops',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/shops/shop-list').then(m => m.ShopList),
+  },
+  {
+    path: 'shops/:slug',
+    loadComponent: () => import('./pages/shops/shop-details').then(m => m.ShopDetails),
+  },
+  {
+    path: 'support',
+    loadComponent: () => import('./pages/support/support').then(m => m.Support),
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./pages/support/contact').then(m => m.Contact),
+  },
+  {
+    path: 'about',
+    loadComponent: () => import('./pages/support/about').then(m => m.About),
+  },
+  {
     path: 'cart',
     loadComponent: () => import('./pages/cart/cart').then(m => m.Cart),
   },
@@ -96,6 +117,30 @@ export const routes: Routes = [
       {
         path: 'products/:id/delete',
         loadComponent: () => import('./pages/admin/products/product-delete').then(m => m.ProductDelete),
+      },
+
+      // Magazine
+      {
+        path: 'shops/new',
+        loadComponent: () => import('./pages/admin/shops/shop-form').then(m => m.ShopForm),
+      },
+      {
+        path: 'shops/:id/edit',
+        loadComponent: () => import('./pages/admin/shops/shop-form').then(m => m.ShopForm),
+      },
+      {
+        path: 'shops/:id/delete',
+        loadComponent: () => import('./pages/admin/shops/shop-delete').then(m => m.ShopDelete),
+      },
+
+      // Mesaje de la clienti
+      {
+        path: 'messages',
+        loadComponent: () => import('./pages/admin/messages/message-list').then(m => m.MessageList),
+      },
+      {
+        path: 'messages/:id',
+        loadComponent: () => import('./pages/admin/messages/message-details').then(m => m.MessageDetails),
       },
 
       // Coduri bonus

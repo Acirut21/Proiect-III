@@ -24,7 +24,8 @@ public record ProductDetailDto(
     int CategoryId, int SubcategoryId,
     IReadOnlyList<string> DeliveryMethods,
     IReadOnlyList<ImageDto> Images,
-    IReadOnlyList<SpecificationDto> Specifications);
+    IReadOnlyList<SpecificationDto> Specifications,
+    IReadOnlyList<ShopAvailabilityDto> ShopAvailability);
 
 public static class AdminMapping
 {
@@ -108,10 +109,49 @@ public class ProductForm
 
     public List<SpecificationInput> Specifications { get; set; } = [];
 
+    /// <summary>Magazinele in care se gaseste produsul si daca e pe stoc acolo; magazinele lipsa inseamna "nu il are".</summary>
+    public List<ShopAvailabilityInput> ShopAvailability { get; set; } = [];
+
     /// <summary>Imaginile produsului; prima este cea principala. Daca lipsesc la editare, imaginile existente raman.</summary>
     public List<IFormFile> Images { get; set; } = [];
 
     public IFormFile? ManufacturerLogo { get; set; }
+}
+
+// ── Magazine ─────────────────────────────────────────────────────────────────
+
+public class ShopForm
+{
+    [Required(ErrorMessage = "City is required.")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "City must be between 2 and 100 characters.")]
+    public string City { get; set; } = "";
+
+    [Required(ErrorMessage = "Address is required.")]
+    [StringLength(200, MinimumLength = 5, ErrorMessage = "Address must be between 5 and 200 characters.")]
+    public string Address { get; set; } = "";
+
+    [Required(ErrorMessage = "Working hours are required.")]
+    [StringLength(100, ErrorMessage = "Hours cannot exceed 100 characters.")]
+    public string Hours { get; set; } = "";
+
+    [Required(ErrorMessage = "Phone number is required.")]
+    [RegularExpression(@"^[\d\s\+\-\(\)]{7,20}$", ErrorMessage = "Please enter a valid phone number.")]
+    public string Phone { get; set; } = "";
+
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+    [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters.")]
+    public string Email { get; set; } = "";
+
+    public IFormFile? Image { get; set; }
+}
+
+public record ShopAvailabilityDto(int ShopId, bool InStock);
+
+public class ShopAvailabilityInput
+{
+    public int ShopId { get; set; }
+    public bool InStock { get; set; } = true;
 }
 
 // ── Coduri bonus ─────────────────────────────────────────────────────────────

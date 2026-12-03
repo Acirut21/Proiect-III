@@ -15,6 +15,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ProductSpecification> ProductSpecifications => Set<ProductSpecification>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<BonusCode> BonusCodes => Set<BonusCode>();
+    public DbSet<Shop> Shops => Set<Shop>();
+    public DbSet<ProductShopAvailability> ProductShopAvailabilities => Set<ProductShopAvailability>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+    public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 

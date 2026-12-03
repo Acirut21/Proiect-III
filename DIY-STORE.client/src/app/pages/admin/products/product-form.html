@@ -152,6 +152,30 @@
         }
       </div>
 
+      @if (shops().length > 0) {
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🏪 Store Availability</label>
+          @for (shop of shops(); track shop.id) {
+            <div class="d-flex align-items-center gap-4 border rounded p-2 mb-2" data-testid="availability-row">
+              <div class="form-check mb-0">
+                <input [id]="'shop-carried-' + shop.id" type="checkbox" class="form-check-input"
+                       [checked]="carried().has(shop.id)"
+                       (change)="toggleCarried(shop.id, $any($event.target).checked)">
+                <label class="form-check-label" [for]="'shop-carried-' + shop.id">{{ shop.city }} – {{ shop.address }}</label>
+              </div>
+              @if (carried().has(shop.id)) {
+                <div class="form-check mb-0">
+                  <input [id]="'shop-stock-' + shop.id" type="checkbox" class="form-check-input"
+                         [checked]="inStock().has(shop.id)"
+                         (change)="toggleInStock(shop.id, $any($event.target).checked)">
+                  <label class="form-check-label" [for]="'shop-stock-' + shop.id">In Stock</label>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
       <div class="mb-3">
         <label class="form-label fw-semibold">Product Images</label>
 

@@ -1,0 +1,80 @@
+<h1 class="h3 mb-4">
+  @if (isEdit) {
+    Edit Shop@if (current(); as c) {: {{ c.city }}}
+  } @else {
+    Add Shop
+  }
+</h1>
+
+@if (notFound()) {
+  <div class="alert alert-warning">This shop no longer exists.</div>
+} @else if (loading()) {
+  <p class="text-muted">Loading...</p>
+} @else {
+  <div class="card shadow-sm p-4" style="max-width:500px;">
+    @for (message of errors(); track message) {
+      <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="mb-3">
+        <label for="city" class="form-label">City</label>
+        <input id="city" type="text" class="form-control" formControlName="city"
+               [class.is-invalid]="!!error('city')">
+        @if (error('city'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="address" class="form-label">Address</label>
+        <input id="address" type="text" class="form-control" formControlName="address"
+               [class.is-invalid]="!!error('address')">
+        @if (error('address'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="hours" class="form-label">Working hours</label>
+        <input id="hours" type="text" class="form-control" formControlName="hours" placeholder="e.g. Mon-Sun: 09:00 - 20:00"
+               [class.is-invalid]="!!error('hours')">
+        @if (error('hours'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="phone" class="form-label">Phone</label>
+        <input id="phone" type="text" class="form-control" formControlName="phone"
+               [class.is-invalid]="!!error('phone')">
+        @if (error('phone'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email"
+               [class.is-invalid]="!!error('email')">
+        @if (error('email'); as message) {
+          <div class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <app-image-input
+          label="Shop Image"
+          [currentPath]="current()?.imagePath ?? null"
+          [hint]="isEdit ? 'Upload a new image (leave empty to keep existing).' : 'Upload an image from your computer.'"
+          (fileChange)="onImageChange($event)" />
+      </div>
+
+      <button type="submit" class="btn btn-warning w-100" [disabled]="busy()">
+        {{ isEdit ? 'Save' : 'Create' }}
+      </button>
+    </form>
+  </div>
+}
+
+<a routerLink="/shops" class="btn btn-outline-secondary mt-3">← Back</a>
