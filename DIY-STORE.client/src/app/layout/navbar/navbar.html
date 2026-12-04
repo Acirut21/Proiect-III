@@ -20,6 +20,7 @@
         <button type="button" class="btn btn-outline-light dropdown-toggle"
                 [attr.aria-expanded]="menuOpen()" (click)="categoriesOpen.set(false); toggleMenu()">
           @if (auth.user(); as user) {
+            <app-avatar [path]="user.profilePicturePath" [name]="user.username" [size]="24" class="me-1" />
             {{ user.username }}
           } @else {
             Account
@@ -28,6 +29,7 @@
 
         <ul class="dropdown-menu dropdown-menu-end" [class.show]="menuOpen()" data-bs-popper="static">
           @if (auth.isLoggedIn()) {
+            <li><a class="dropdown-item" routerLink="/profile" (click)="closeMenu()">My profile</a></li>
             <li><a class="dropdown-item" routerLink="/orders" (click)="closeMenu()">My orders</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>

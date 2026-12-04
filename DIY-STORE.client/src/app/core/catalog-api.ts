@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   FilterOptions,
+  Facets,
   Review,
+  ReviewContent,
   ReviewRequest,
   HomeData,
   ProductDetailPage,
@@ -41,6 +43,20 @@ export class CatalogApi {
     return this.http.post<Review>('/api/reviews', request);
   }
 
+  facets(scope: { cat?: string; sub?: string; promotions?: boolean }): Observable<Facets> {
+    return this.http.get<Facets>('/api/catalog/facets', {
+      params: toParams({ cat: scope.cat, sub: scope.sub, promotions: scope.promotions ? 'true' : undefined } as ProductQuery),
+    });
+  }
+
+  updateReview(id: number, content: ReviewContent): Observable<Review> {
+    return this.http.put<Review>(`/api/reviews/${id}`, content);
+  }
+
+  deleteReview(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/reviews/${id}`);
+  }
+
   filterOptions(): Observable<FilterOptions> {
     return this.http.get<FilterOptions>('/api/catalog/filter-options');
   }
@@ -57,7 +73,11 @@ export class CatalogApi {
 function toParams(query: ProductQuery): HttpParams {
   let params = new HttpParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== '') params = params.set(key, value);
+    if (Array.isArray(value)) {
+      for (const item of value) params = params.append(key, item);
+    } else if (value !== undefined && value !== '') {
+      params = params.set(key, value);
+    }
   }
   return params;
 }

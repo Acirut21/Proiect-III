@@ -4,6 +4,8 @@ export interface UserInfo {
   email: string;
   address: string;
   roles: string[];
+  /** Relativ la /images (ex. "profile-pictures/abc.jpg") sau null. */
+  profilePicturePath: string | null;
 }
 
 export interface AuthResponse {
@@ -22,4 +24,6 @@ export interface RegisterRequest {
   email: string;
   address: string;
   password: string;
+  /** Poza de profil optionala. */
+  profilePicture?: File | null;
 }

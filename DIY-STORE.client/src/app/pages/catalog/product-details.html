@@ -152,6 +152,9 @@
             <div class="d-flex justify-content-between align-items-start">
               <div>
                 <strong>{{ review.userName }}</strong>
+                @if (review.id === myReview()?.id) {
+                  <span class="badge text-bg-warning ms-1" data-testid="my-review-badge">Your review</span>
+                }
                 <div class="text-warning my-1" [attr.aria-label]="review.rating + ' out of 5'">
                   @for (n of stars; track n) { <span>{{ n <= review.rating ? '★' : '☆' }}</span> }
                 </div>
@@ -165,9 +168,18 @@
       }
     </div>
 
-    @if (auth.isLoggedIn()) {
+    @if (auth.isLoggedIn() && myReview() && !editing()) {
+      <div class="border-top pt-3 d-flex align-items-center flex-wrap gap-2" data-testid="my-review-actions">
+        <span class="small text-muted me-2">You have already reviewed this product.</span>
+        <button type="button" class="btn btn-sm btn-outline-dark" [disabled]="reviewBusy()" (click)="startEdit()">Edit my review</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="reviewBusy()" (click)="deleteReview()">Delete</button>
+      </div>
+      @for (message of reviewErrors(); track message) {
+        <div class="alert alert-danger py-2 mt-3" role="alert">{{ message }}</div>
+      }
+    } @else if (auth.isLoggedIn()) {
       <div class="border-top pt-4">
-        <h5 class="fw-bold mb-3">Write a Review</h5>
+        <h5 class="fw-bold mb-3">{{ editing() ? 'Edit your review' : 'Write a Review' }}</h5>
         @for (message of reviewErrors(); track message) {
           <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
         }
@@ -197,8 +209,11 @@
             </div>
             <div class="col-12">
               <button type="submit" class="btn btn-warning px-4" [disabled]="reviewBusy()">
-                {{ reviewBusy() ? 'Submitting...' : 'Submit Review' }}
+                {{ reviewBusy() ? 'Saving...' : editing() ? 'Save changes' : 'Submit Review' }}
               </button>
+              @if (editing()) {
+                <button type="button" class="btn btn-outline-secondary ms-2" (click)="cancelEdit()">Cancel</button>
+              }
             </div>
           </div>
         </form>

@@ -1,0 +1,17 @@
+<div class="text-center">
+  <canvas #canvas [width]="view" [height]="view" class="border rounded-circle mb-3"
+          style="touch-action:none;cursor:grab;max-width:100%;"
+          data-testid="cropper-canvas"
+          (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="up()"></canvas>
+
+  <div class="mb-3 px-4">
+    <label for="cropper-zoom" class="form-label small">Zoom</label>
+    <input id="cropper-zoom" type="range" class="form-range" min="1" max="3" step="0.05"
+           [value]="zoom()" (input)="setZoom($any($event.target).value)">
+  </div>
+
+  <div class="d-flex gap-2 justify-content-center">
+    <button type="button" class="btn btn-warning" [disabled]="!ready()" (click)="apply()">Apply &amp; Save</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</div>

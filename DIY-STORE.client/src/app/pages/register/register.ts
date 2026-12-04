@@ -3,12 +3,13 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { extractErrors } from '../../core/http-errors';
+import { ImageInput } from '../../shared/image-input/image-input';
 
 type Field = 'username' | 'email' | 'address' | 'password';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ImageInput],
   templateUrl: './register.html',
 })
 export class Register {
@@ -23,6 +24,8 @@ export class Register {
     password: ['', Validators.required],
   });
 
+  protected picture: File | null = null;
+
   protected readonly errors = signal<string[]>([]);
   protected readonly busy = signal(false);
 
@@ -35,7 +38,7 @@ export class Register {
     this.busy.set(true);
     this.errors.set([]);
 
-    this.auth.register(this.form.getRawValue()).subscribe({
+    this.auth.register({ ...this.form.getRawValue(), profilePicture: this.picture }).subscribe({
       // Dupa inregistrare utilizatorul este deja autentificat; pagina de profil vine intr-o etapa urmatoare
       next: () => void this.router.navigateByUrl('/'),
       error: (err: unknown) => {

@@ -1,3 +1,4 @@
+using DiyStore.Api.Catalog;
 using DiyStore.Api.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -7,12 +8,17 @@ namespace DiyStore.Api.Auth;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(UserManager<AppUser> users, ITokenService tokens) : ControllerBase
+public class AuthController(UserManager<AppUser> users, ITokenService tokens, IImageStorage images) : ControllerBase
 {
     /// <summary>Creeaza un cont de client si intoarce direct token-ul (utilizatorul ramane autentificat).</summary>
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
+    public async Task<ActionResult<AuthResponse>> Register([FromForm] RegisterRequest request)
     {
+        var picture = request.ProfilePicture is { Length: > 0 } file ? file : null;
+        var problem = picture is null ? null : images.Validate(picture);
+        if (problem is not null)
+            return BadRequest(new ErrorResponse(["Invalid image file. Allowed: jpg, jpeg, png, gif, webp."]));
+
         var user = new AppUser
         {
             UserName = request.Username.Trim(),
@@ -25,6 +31,14 @@ public class AuthController(UserManager<AppUser> users, ITokenService tokens) : 
             return BadRequest(new ErrorResponse(created.Errors.Select(e => e.Description).ToList()));
 
         await users.AddToRoleAsync(user, Roles.Customer);
+
+        // Poza se salveaza doar dupa ce contul exista; daca nu merge, contul ramane fara poza
+        if (picture is not null)
+        {
+            user.ProfilePicturePath = await images.SaveAsync(picture, "profile-pictures");
+            await users.UpdateAsync(user);
+        }
+
         return Ok(await BuildResponseAsync(user));
     }
 
@@ -61,9 +75,5 @@ public class AuthController(UserManager<AppUser> users, ITokenService tokens) : 
         return new AuthResponse(token, expiresAt, info);
     }
 
-    private async Task<UserInfo> BuildUserInfoAsync(AppUser user)
-    {
-        var roles = (await users.GetRolesAsync(user)).ToList();
-        return new UserInfo(user.Id, user.UserName ?? "", user.Email ?? "", user.Address, roles);
-    }
+    private async Task<UserInfo> BuildUserInfoAsync(AppUser user) => await user.ToInfoAsync(users);
 }

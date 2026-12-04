@@ -47,11 +47,14 @@ export interface Review {
   createdAt: string;
 }
 
-export interface ReviewRequest {
-  productId: number;
+export interface ReviewContent {
   rating: number;
   title: string;
   comment: string;
+}
+
+export interface ReviewRequest extends ReviewContent {
+  productId: number;
 }
 
 export interface ShopStock {
@@ -101,6 +104,29 @@ export interface ProductQuery {
   q?: string;
   /** Filtrul avansat, serializat (vezi product-filter.ts). */
   filter?: string;
+  /** Filtre de magazin: producatori, doar pe stoc, nota minima, livrare, specificatii ("Nume|Valoare"), ordonare. */
+  brand?: string | string[];
+  inStock?: string;
+  minRating?: string;
+  delivery?: string | string[];
+  spec?: string | string[];
+  sort?: string;
+}
+
+export interface FacetValue {
+  value: string;
+  count: number;
+}
+
+export interface Facets {
+  brands: FacetValue[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  inStock: number;
+  onSale: number;
+  delivery: FacetValue[];
+  ratings: { minRating: number; count: number }[];
+  specs: { name: string; values: FacetValue[] }[];
 }
 
 export interface FilterOptions {

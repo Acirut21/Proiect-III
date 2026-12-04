@@ -1,0 +1,109 @@
+@if (facets(); as f) {
+  <div class="card shadow-sm" data-testid="facet-sidebar">
+    <div class="card-body">
+      <!-- Pret -->
+      <section class="mb-4">
+        <h3 class="h6 fw-bold">Price (RON)</h3>
+        <form class="d-flex align-items-center gap-1" (submit)="$event.preventDefault(); applyPrice()">
+          <input type="number" min="0" class="form-control form-control-sm" aria-label="Minimum price"
+                 placeholder="Min"
+                 [value]="min()" (input)="min.set($any($event.target).value)">
+          <span>–</span>
+          <input type="number" min="0" class="form-control form-control-sm" aria-label="Maximum price"
+                 placeholder="Max"
+                 [value]="max()" (input)="max.set($any($event.target).value)">
+          <button type="submit" class="btn btn-outline-primary btn-sm">Apply</button>
+        </form>
+        @if (f.minPrice !== null && f.maxPrice !== null) {
+          <div class="small text-muted mt-1" data-testid="price-range">Available: {{ f.minPrice }} – {{ f.maxPrice }} RON</div>
+        }
+      </section>
+
+      <!-- Disponibilitate -->
+      <section class="mb-4">
+        <h3 class="h6 fw-bold">Availability</h3>
+        <div class="form-check">
+          <input id="facet-instock" type="checkbox" class="form-check-input"
+                 [checked]="query()['inStock'] === 'true'" (change)="toggleInStock()">
+          <label for="facet-instock" class="form-check-label">In stock <span class="text-muted">({{ f.inStock }})</span></label>
+        </div>
+      </section>
+
+      <!-- Producator -->
+      @if (f.brands.length > 0) {
+        <section class="mb-4" data-testid="facet-brands">
+          <h3 class="h6 fw-bold">Manufacturer</h3>
+          @for (item of showAll('brand') ? f.brands : f.brands.slice(0, collapsed); track item.value; let i = $index) {
+            <div class="form-check">
+              <input [id]="'facet-brand-' + i" type="checkbox" class="form-check-input"
+                     [checked]="isSelected('brand', item.value)" (change)="toggle('brand', item.value)">
+              <label [for]="'facet-brand-' + i" class="form-check-label">
+                {{ item.value }} <span class="text-muted">({{ item.count }})</span>
+              </label>
+            </div>
+          }
+          @if (f.brands.length > collapsed) {
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="toggleExpanded('brand')">
+              {{ showAll('brand') ? 'Show less' : 'Show all ' + f.brands.length }}
+            </button>
+          }
+        </section>
+      }
+
+      <!-- Livrare -->
+      @if (f.delivery.length > 0) {
+        <section class="mb-4" data-testid="facet-delivery">
+          <h3 class="h6 fw-bold">Delivery</h3>
+          @for (item of f.delivery; track item.value) {
+            <div class="form-check">
+              <input [id]="'facet-delivery-' + item.value" type="checkbox" class="form-check-input"
+                     [checked]="isSelected('delivery', item.value)" (change)="toggle('delivery', item.value)">
+              <label [for]="'facet-delivery-' + item.value" class="form-check-label">
+                {{ deliveryLabel(item.value) }} <span class="text-muted">({{ item.count }})</span>
+              </label>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Nota -->
+      @if (f.ratings.length > 0) {
+        <section class="mb-4" data-testid="facet-ratings">
+          <h3 class="h6 fw-bold">Customer rating</h3>
+          @for (item of f.ratings; track item.minRating) {
+            <div class="form-check">
+              <input [id]="'facet-rating-' + item.minRating" type="radio" name="facet-rating" class="form-check-input"
+                     [checked]="query()['minRating'] === '' + item.minRating" (click)="setRating(item.minRating)">
+              <label [for]="'facet-rating-' + item.minRating" class="form-check-label">
+                <span class="text-warning">{{ '★'.repeat(item.minRating) }}</span>&amp; up
+                <span class="text-muted">({{ item.count }})</span>
+              </label>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Specificatii (putere etc.) -->
+      @for (spec of f.specs; track spec.name) {
+        <section class="mb-4" data-testid="facet-spec">
+          <h3 class="h6 fw-bold">{{ spec.name }}</h3>
+          @for (item of showAll('spec:' + spec.name) ? spec.values : spec.values.slice(0, collapsed); track item.value; let i = $index) {
+            <div class="form-check">
+              <input [id]="'facet-spec-' + spec.name + '-' + i" type="checkbox" class="form-check-input"
+                     [checked]="isSelected('spec', spec.name + '|' + item.value)"
+                     (change)="toggle('spec', spec.name + '|' + item.value)">
+              <label [for]="'facet-spec-' + spec.name + '-' + i" class="form-check-label">
+                {{ item.value }} <span class="text-muted">({{ item.count }})</span>
+              </label>
+            </div>
+          }
+          @if (spec.values.length > collapsed) {
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="toggleExpanded('spec:' + spec.name)">
+              {{ showAll('spec:' + spec.name) ? 'Show less' : 'Show all ' + spec.values.length }}
+            </button>
+          }
+        </section>
+      }
+    </div>
+  </div>
+}

@@ -19,6 +19,9 @@ public class RegisterRequest
 
     [Required(ErrorMessage = "Password is required.")]
     public string Password { get; set; } = "";
+
+    /// <summary>Poza de profil optionala (formular multipart).</summary>
+    public IFormFile? ProfilePicture { get; set; }
 }
 
 public class LoginRequest
@@ -31,7 +34,8 @@ public class LoginRequest
     public string Password { get; set; } = "";
 }
 
-public record UserInfo(string Id, string Username, string Email, string Address, IReadOnlyList<string> Roles);
+public record UserInfo(
+    string Id, string Username, string Email, string Address, IReadOnlyList<string> Roles, string? ProfilePicturePath);
 
 public record AuthResponse(string Token, DateTime ExpiresAt, UserInfo User);
 

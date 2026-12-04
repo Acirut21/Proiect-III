@@ -44,6 +44,13 @@
             }
           </div>
 
+          <div class="mb-3">
+            <app-image-input
+              label="Profile picture (optional)"
+              hint="jpg, jpeg, png, gif or webp, up to 5 MB."
+              (fileChange)="picture = $event" />
+          </div>
+
           <div class="mb-4">
             <label for="password" class="form-label">Password</label>
             <input id="password" type="password" class="form-control" formControlName="password"

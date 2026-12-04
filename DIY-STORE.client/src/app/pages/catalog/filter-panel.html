@@ -1,7 +1,7 @@
 <div class="card shadow-sm mb-3">
   <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
     <button type="button" class="btn btn-outline-secondary btn-sm" [attr.aria-expanded]="open()" (click)="toggle()">
-      ⚙ Filters
+      ⚙ Advanced filters (AND / OR)
       @if (activeRows().length > 0) {
         <span class="badge text-bg-warning ms-1" data-testid="filter-count">{{ activeRows().length }}</span>
       }

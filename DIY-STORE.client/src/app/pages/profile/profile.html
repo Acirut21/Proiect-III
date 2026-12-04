@@ -1,0 +1,141 @@
+@if (auth.user(); as user) {
+  <div class="row g-4">
+    <aside class="col-md-3">
+      <div class="card shadow-sm text-center p-3">
+        <div class="mb-2"><app-avatar [path]="user.profilePicturePath" [name]="user.username" [size]="96" /></div>
+        <h1 class="h5 mb-0" data-testid="side-username">{{ user.username }}</h1>
+        <p class="small text-muted">{{ user.email }}</p>
+        <div class="list-group text-start mb-3">
+          <a routerLink="/profile" class="list-group-item list-group-item-action active">Account Info</a>
+          <a routerLink="/orders" class="list-group-item list-group-item-action">Order History</a>
+          <a routerLink="/favorites" class="list-group-item list-group-item-action">Favorites</a>
+        </div>
+        <button type="button" class="btn btn-outline-danger w-100" (click)="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <section class="col-md-9">
+      <div class="card shadow-sm p-4 mb-3 d-flex flex-row align-items-center gap-3">
+        <app-avatar [path]="user.profilePicturePath" [name]="user.username" [size]="72" />
+        <div>
+          <h2 class="h4 mb-0" data-testid="banner-username">{{ user.username }}</h2>
+          <div class="text-muted">{{ user.email }}</div>
+          <div class="text-muted small" data-testid="banner-address">📍 {{ user.address }}</div>
+        </div>
+      </div>
+
+      @if (success()) {
+        <div class="alert alert-success" role="status">{{ success() }}</div>
+      }
+      @for (message of errors(); track message) {
+        <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+      }
+
+    <div class="card shadow-sm mb-3">
+      <button type="button" class="btn text-start fw-semibold p-3 d-flex justify-content-between"
+              [attr.aria-expanded]="open() === 'picture'" (click)="toggle('picture')">
+        <span>Profile Picture</span><span>{{ open() === 'picture' ? '▲' : '▼' }}</span>
+      </button>
+      @if (open() === 'picture') {
+        <div class="card-body border-top">
+          @if (picking(); as file) {
+            <app-picture-cropper [file]="file" (cropped)="savePicture($event)" (cancelled)="picking.set(null)" />
+          } @else {
+            <label for="profile-picture" class="form-label">Choose an image (jpg, jpeg, png, gif, webp)</label>
+            <input id="profile-picture" type="file" class="form-control mb-2" accept=".jpg,.jpeg,.png,.gif,.webp"
+                   (change)="onPick($event)">
+            @if (user.profilePicturePath) {
+              <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="removePicture()">
+                Remove picture
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <button type="button" class="btn text-start fw-semibold p-3 d-flex justify-content-between"
+              [attr.aria-expanded]="open() === 'username'" (click)="toggle('username')">
+        <span>Change Username</span><span>{{ open() === 'username' ? '▲' : '▼' }}</span>
+      </button>
+      @if (open() === 'username') {
+        <div class="card-body border-top">
+          <form [formGroup]="usernameForm" (ngSubmit)="saveUsername()" novalidate>
+            <label for="profile-username" class="form-label">Username</label>
+            <div class="input-group">
+              <input id="profile-username" type="text" class="form-control" formControlName="username">
+              <button type="submit" class="btn btn-warning" [disabled]="busy() || usernameForm.invalid">Save</button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <button type="button" class="btn text-start fw-semibold p-3 d-flex justify-content-between"
+              [attr.aria-expanded]="open() === 'email'" (click)="toggle('email')">
+        <span>Change Email</span><span>{{ open() === 'email' ? '▲' : '▼' }}</span>
+      </button>
+      @if (open() === 'email') {
+        <div class="card-body border-top">
+          <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" novalidate>
+            <label for="profile-email" class="form-label">Email</label>
+            <div class="input-group">
+              <input id="profile-email" type="email" class="form-control" formControlName="email">
+              <button type="submit" class="btn btn-warning" [disabled]="busy() || emailForm.invalid">Save</button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <button type="button" class="btn text-start fw-semibold p-3 d-flex justify-content-between"
+              [attr.aria-expanded]="open() === 'address'" (click)="toggle('address')">
+        <span>Change Address</span><span>{{ open() === 'address' ? '▲' : '▼' }}</span>
+      </button>
+      @if (open() === 'address') {
+        <div class="card-body border-top">
+          <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" novalidate>
+            <label for="profile-address" class="form-label">Delivery address</label>
+            <div class="input-group">
+              <input id="profile-address" type="text" class="form-control" formControlName="address">
+              <button type="submit" class="btn btn-warning" [disabled]="busy() || addressForm.invalid">Save</button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <button type="button" class="btn text-start fw-semibold p-3 d-flex justify-content-between"
+              [attr.aria-expanded]="open() === 'password'" (click)="toggle('password')">
+        <span>Change Password</span><span>{{ open() === 'password' ? '▲' : '▼' }}</span>
+      </button>
+      @if (open() === 'password') {
+        <div class="card-body border-top">
+          <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+            <div class="mb-3">
+              <label for="profile-current" class="form-label">Current password</label>
+              <input id="profile-current" type="password" class="form-control" formControlName="currentPassword"
+                     autocomplete="current-password">
+            </div>
+            <div class="mb-3">
+              <label for="profile-new" class="form-label">New password</label>
+              <input id="profile-new" type="password" class="form-control" formControlName="newPassword"
+                     autocomplete="new-password">
+            </div>
+            <div class="mb-3">
+              <label for="profile-confirm" class="form-label">Confirm new password</label>
+              <input id="profile-confirm" type="password" class="form-control" formControlName="confirmPassword"
+                     autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-warning" [disabled]="busy()">Update password</button>
+          </form>
+        </div>
+      }
+    </div>
+    </section>
+  </div>
+}

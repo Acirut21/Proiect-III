@@ -46,6 +46,23 @@ public record ProductDetailPageDto(
     IReadOnlyList<ShopStockDto> Shops);
 
 /// <summary>Valorile existente, pentru sugestiile din panoul de filtre.</summary>
+public record FacetValueDto(string Value, int Count);
+
+public record SpecFacetDto(string Name, IReadOnlyList<FacetValueDto> Values);
+
+public record RatingFacetDto(int MinRating, int Count);
+
+/// <summary>Filtrele de magazin disponibile pentru categoria curenta, cu numarul de produse la fiecare.</summary>
+public record FacetsDto(
+    IReadOnlyList<FacetValueDto> Brands,
+    decimal? MinPrice,
+    decimal? MaxPrice,
+    int InStock,
+    int OnSale,
+    IReadOnlyList<FacetValueDto> Delivery,
+    IReadOnlyList<RatingFacetDto> Ratings,
+    IReadOnlyList<SpecFacetDto> Specs);
+
 public record FilterOptionsDto(IReadOnlyList<string> Suppliers, IReadOnlyList<string> Models);
 
 public record HomeDto(

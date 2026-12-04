@@ -9,11 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DiyStore.Api.Shopping;
 
-public class ReviewRequest
+/// <summary>Continutul unei recenzii: nota, titlul si comentariul (la adaugare si la editare).</summary>
+public class ReviewContent
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Product is required.")]
-    public int ProductId { get; set; }
-
     [Required(ErrorMessage = "Rating is required.")]
     [Range(1, 5, ErrorMessage = "Rating must be between 1 and 5.")]
     public int? Rating { get; set; }
@@ -27,7 +25,16 @@ public class ReviewRequest
     public string Comment { get; set; } = "";
 }
 
-/// <summary>Recenziile produselor; citirea vine odata cu pagina produsului, aici doar se adauga.</summary>
+public class ReviewRequest : ReviewContent
+{
+    [Range(1, int.MaxValue, ErrorMessage = "Product is required.")]
+    public int ProductId { get; set; }
+}
+
+/// <summary>
+/// Recenziile produselor; citirea vine odata cu pagina produsului. Fiecare cont poate avea o singura recenzie
+/// pe produs, pe care o poate edita sau sterge.
+/// </summary>
 [ApiController]
 [Route("api/reviews")]
 [Authorize]
@@ -42,6 +49,9 @@ public class ReviewsController(AppDbContext db) : ControllerBase
         if (!await db.Products.AnyAsync(p => p.Id == request.ProductId))
             return NotFound(new ErrorResponse(["Product not found."]));
 
+        if (await db.Reviews.AnyAsync(x => x.ProductId == request.ProductId && x.UserId == userId))
+            return Conflict(new ErrorResponse([AlreadyReviewed]));
+
         var review = new Review
         {
             ProductId = request.ProductId,
@@ -52,9 +62,64 @@ public class ReviewsController(AppDbContext db) : ControllerBase
         };
 
         db.Reviews.Add(review);
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Doua cereri simultane: indexul unic (produs, cont) o respinge pe a doua
+            if (await db.Reviews.AnyAsync(x => x.ProductId == request.ProductId && x.UserId == userId))
+                return Conflict(new ErrorResponse([AlreadyReviewed]));
+            throw;
+        }
+
+        return Ok(await ToDtoAsync(review));
+    }
+
+    /// <summary>Editarea propriei recenzii; data ramane cea originala.</summary>
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<ReviewDto>> Edit(int id, ReviewContent request)
+    {
+        var userId = User.UserId();
+        if (userId is null) return Unauthorized();
+
+        var review = await db.Reviews.FirstOrDefaultAsync(r => r.Id == id);
+        if (review is null)
+            return NotFound(new ErrorResponse(["Review not found."]));
+        if (review.UserId != userId)
+            return StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse(["You can only change your own review."]));
+
+        review.Rating = request.Rating!.Value;
+        review.Title = request.Title.Trim();
+        review.Comment = request.Comment.Trim();
         await db.SaveChangesAsync();
 
-        var userName = await db.Users.Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefaultAsync();
-        return Ok(new ReviewDto(review.Id, userName ?? "", review.Rating, review.Title, review.Comment, review.CreatedAt));
+        return Ok(await ToDtoAsync(review));
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = User.UserId();
+        if (userId is null) return Unauthorized();
+
+        var review = await db.Reviews.FirstOrDefaultAsync(r => r.Id == id);
+        if (review is null)
+            return NotFound(new ErrorResponse(["Review not found."]));
+        if (review.UserId != userId)
+            return StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse(["You can only delete your own review."]));
+
+        db.Reviews.Remove(review);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    private const string AlreadyReviewed = "You have already reviewed this product. You can edit your review instead.";
+
+    private async Task<ReviewDto> ToDtoAsync(Review review)
+    {
+        var userName = await db.Users.Where(u => u.Id == review.UserId).Select(u => u.UserName).FirstOrDefaultAsync();
+        return new ReviewDto(review.Id, userName ?? "", review.Rating, review.Title, review.Comment, review.CreatedAt);
     }
 }

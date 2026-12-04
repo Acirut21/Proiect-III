@@ -1,84 +1,121 @@
-<h2 class="mb-4">
+<h2 class="mb-3">
   @if (page(); as p) { {{ p.title }} } @else if (isPromotions) { Promotions } @else { Products }
 </h2>
 
-<form [formGroup]="filters" (ngSubmit)="apply()" class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-  <div class="d-flex align-items-center gap-3 flex-wrap">
-    <div class="d-flex align-items-center gap-1">
-      <label for="perPage">Show</label>
-      <select id="perPage" formControlName="perPage" class="form-select form-select-sm" style="width:80px;">
-        @for (n of pageSizes; track n) {
-          <option [value]="n">{{ n }}</option>
-        }
-      </select>
-      <span>per page</span>
-    </div>
-
-    @if (!isPromotions) {
-      <div class="form-check mb-0">
-        <input id="onSale" type="checkbox" class="form-check-input" formControlName="onSale">
-        <label for="onSale" class="form-check-label fw-semibold text-danger">🔥 On Sale only</label>
-      </div>
-    } @else if (categories().length > 0) {
-      <div class="d-flex align-items-center gap-1">
-        <label for="cat" class="fw-semibold small mb-0">Category:</label>
-        <select id="cat" formControlName="cat" class="form-select form-select-sm" style="width:170px;">
-          <option value="">All categories</option>
-          @for (category of categories(); track category.id) {
-            <option [value]="category.slug">{{ category.name }}</option>
-          }
-        </select>
-      </div>
-    }
-  </div>
-
-  <div class="d-flex align-items-center gap-2">
-    <span>Price:</span>
-    <input type="number" min="0" formControlName="minPrice" class="form-control form-control-sm" placeholder="Min"
-           style="width:90px;" aria-label="Minimum price">
-    –
-    <input type="number" min="0" formControlName="maxPrice" class="form-control form-control-sm" placeholder="Max"
-           style="width:90px;" aria-label="Maximum price">
-    <button type="submit" class="btn btn-outline-primary btn-sm">Apply</button>
-  </div>
-
-  <div class="text-muted small">
-    @if (page(); as p) {
-      @if (p.totalCount > 0) {
-        Showing {{ start }}–{{ end }} of {{ p.totalCount }} products
+<div class="row g-4">
+  <!-- Filtre de magazin -->
+  <aside class="col-lg-3">
+    <button type="button" class="btn btn-outline-secondary w-100 d-lg-none mb-3"
+            [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(!sidebarOpen())">
+      ⚙ Filters
+      @if (chips().length > 0) {
+        <span class="badge text-bg-warning ms-1">{{ chips().length }}</span>
       }
-    }
-  </div>
-</form>
+    </button>
+    <div class="d-lg-block" [class.d-none]="!sidebarOpen()">
+      @if (facetsError()) {
+        <div class="alert alert-warning small" role="alert" data-testid="facets-error">
+          The filters could not be loaded ({{ facetsError() }}).
+          <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="retryFacets()">Try again</button>
+        </div>
+      }
+      <app-facet-sidebar [facets]="facets()" [query]="query()" (changed)="patch($event)" />
+    </div>
+  </aside>
 
-<app-filter-panel [value]="activeFilter()" [suppliers]="suppliers()" [models]="models()" (applied)="applyFilter($event)" />
-
-@if (error()) {
-  <div class="alert alert-danger" role="alert">{{ error() }}</div>
-} @else if (page(); as p) {
-  <div class="row g-4">
-    @for (product of p.items; track product.id) {
-      <div class="col-6 col-md-3">
-        <app-product-card [product]="product" />
-      </div>
-    } @empty {
-      <div class="col-12 text-center py-5">
-        <p class="text-muted fs-5">No products found.</p>
-      </div>
-    }
-  </div>
-
-  @if (p.totalPages > 1) {
-    <nav class="mt-4" aria-label="Pages">
-      <ul class="pagination justify-content-center">
-        @for (n of pages(); track n) {
-          <li class="page-item" [class.active]="n === p.page">
-            <a class="page-link" [routerLink]="[]" [queryParams]="{ page: n }" queryParamsHandling="merge">{{ n }}</a>
-          </li>
+  <section class="col-lg-9">
+    <form [formGroup]="filters" class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3"
+          (submit)="$event.preventDefault()">
+      <div class="text-muted small" data-testid="result-count">
+        @if (page(); as p) {
+          @if (p.totalCount > 0) {
+            Showing {{ start }}–{{ end }} of {{ p.totalCount }} products
+          }
         }
-      </ul>
-    </nav>
-  }
-} @else {
-  <p class="text-muted">Loading...</p>
-}
+      </div>
+
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        @if (!isPromotions) {
+          <div class="form-check mb-0">
+            <input id="onSale" type="checkbox" class="form-check-input" formControlName="onSale">
+            <label for="onSale" class="form-check-label fw-semibold text-danger">🔥 On Sale only</label>
+          </div>
+        } @else if (categories().length > 0) {
+          <div class="d-flex align-items-center gap-1">
+            <label for="cat" class="fw-semibold small mb-0">Category:</label>
+            <select id="cat" formControlName="cat" class="form-select form-select-sm" style="width:170px;">
+              <option value="">All categories</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.slug">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <div class="d-flex align-items-center gap-1">
+          <label for="sort" class="small mb-0">Sort by</label>
+          <select id="sort" formControlName="sort" class="form-select form-select-sm" style="width:170px;">
+            @for (option of sorts; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <label for="perPage" class="small mb-0">Show</label>
+          <select id="perPage" formControlName="perPage" class="form-select form-select-sm" style="width:80px;">
+            @for (n of pageSizes; track n) {
+              <option [value]="n">{{ n }}</option>
+            }
+          </select>
+          <span class="small">per page</span>
+        </div>
+      </div>
+    </form>
+
+    @if (chips().length > 0) {
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" data-testid="chips">
+        @for (chip of chips(); track chip.label) {
+          <span class="badge rounded-pill text-bg-light border d-inline-flex align-items-center gap-1 py-2 px-3 fw-normal fs-6">
+            {{ chip.label }}
+            <button type="button" class="btn-close btn-sm" style="font-size:.6rem;" [attr.aria-label]="'Remove ' + chip.label"
+                    (click)="patch(chip.remove)"></button>
+          </span>
+        }
+        <button type="button" class="btn btn-link btn-sm" (click)="clearFacets()">Clear all</button>
+      </div>
+    }
+
+    <app-filter-panel [value]="activeFilter()" [suppliers]="suppliers()" [models]="models()" (applied)="applyFilter($event)" />
+
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    } @else if (page(); as p) {
+      <div class="row g-4">
+        @for (product of p.items; track product.id) {
+          <div class="col-6 col-md-4">
+            <app-product-card [product]="product" />
+          </div>
+        } @empty {
+          <div class="col-12 text-center py-5">
+            <p class="text-muted fs-5">No products found.</p>
+          </div>
+        }
+      </div>
+
+      @if (p.totalPages > 1) {
+        <nav class="mt-4" aria-label="Pages">
+          <ul class="pagination justify-content-center">
+            @for (n of pages(); track n) {
+              <li class="page-item" [class.active]="n === p.page">
+                <a class="page-link" [routerLink]="[]" [queryParams]="{ page: n }" queryParamsHandling="merge">{{ n }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+    } @else {
+      <p class="text-muted">Loading...</p>
+    }
+  </section>
+</div>

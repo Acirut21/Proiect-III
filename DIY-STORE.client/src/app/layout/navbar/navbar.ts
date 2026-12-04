@@ -4,10 +4,11 @@ import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../core/cart.service';
 import { CatalogApi } from '../../core/catalog-api';
 import { PublicCategory } from '../../core/catalog.models';
+import { Avatar } from '../../shared/avatar/avatar';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink],
+  imports: [RouterLink, Avatar],
   templateUrl: './navbar.html',
 })
 export class Navbar {

@@ -23,7 +23,21 @@ export class AuthService {
   }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>('/api/auth/register', request).pipe(tap(r => this.start(r)));
+    // Formular multipart: poza de profil e optionala
+    const data = new FormData();
+    data.append('Username', request.username);
+    data.append('Email', request.email);
+    data.append('Address', request.address);
+    data.append('Password', request.password);
+    if (request.profilePicture) data.append('ProfilePicture', request.profilePicture);
+
+    return this.http.post<AuthResponse>('/api/auth/register', data).pipe(tap(r => this.start(r)));
+  }
+
+  /** Dupa o modificare in profil: pastreaza token-ul si inlocuieste datele utilizatorului. */
+  updateUser(user: UserInfo): void {
+    const current = this.session();
+    if (current) this.start({ ...current, user });
   }
 
   /** Deconectare voita de utilizator. */

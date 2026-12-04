@@ -34,6 +34,14 @@ export class ProductDetails {
   protected readonly reviewSuccess = signal<string | null>(null);
   protected readonly reviewErrors = signal<string[]>([]);
   protected readonly reviewBusy = signal(false);
+  /** Utilizatorul isi modifica propria recenzie (formularul apare precompletat). */
+  protected readonly editing = signal(false);
+
+  /** Recenzia contului curent la acest produs (fiecare cont poate avea una singura). */
+  protected readonly myReview = computed(() => {
+    const name = this.auth.user()?.username;
+    return name ? (this.reviews().find(r => r.userName === name) ?? null) : null;
+  });
 
   protected readonly reviewForm = this.fb.group({
     rating: ['', Validators.required],
@@ -83,6 +91,7 @@ export class ProductDetails {
         this.reviewSuccess.set(null);
         this.reviewErrors.set([]);
         this.reviewForm.reset();
+        this.editing.set(false);
         this.loading.set(false);
       });
   }
@@ -104,6 +113,41 @@ export class ProductDetails {
     return messageFor(this.reviewForm.controls[field], messages[field]);
   }
 
+  protected startEdit(): void {
+    const mine = this.myReview();
+    if (!mine) return;
+
+    this.reviewForm.reset({ rating: String(mine.rating), title: mine.title, comment: mine.comment });
+    this.reviewErrors.set([]);
+    this.reviewSuccess.set(null);
+    this.editing.set(true);
+  }
+
+  protected cancelEdit(): void {
+    this.editing.set(false);
+    this.reviewForm.reset();
+    this.reviewErrors.set([]);
+  }
+
+  protected deleteReview(): void {
+    const mine = this.myReview();
+    if (!mine || this.reviewBusy() || !confirm('Delete your review?')) return;
+
+    this.reviewBusy.set(true);
+    this.reviewErrors.set([]);
+    this.api.deleteReview(mine.id).subscribe({
+      next: () => {
+        this.reviews.update(list => list.filter(r => r.id !== mine.id));
+        this.reviewSuccess.set('Your review was deleted.');
+        this.reviewBusy.set(false);
+      },
+      error: (err: unknown) => {
+        this.reviewErrors.set(extractErrors(err));
+        this.reviewBusy.set(false);
+      },
+    });
+  }
+
   protected submitReview(): void {
     const product = this.product();
     if (!product || this.reviewBusy()) return;
@@ -113,17 +157,19 @@ export class ProductDetails {
     }
 
     const value = this.reviewForm.getRawValue();
+    const content = { rating: Number(value.rating), title: value.title.trim(), comment: value.comment.trim() };
+    const editing = this.myReview();
     this.reviewBusy.set(true);
     this.reviewErrors.set([]);
     this.reviewSuccess.set(null);
 
-    this.api
-      .addReview({ productId: product.id, rating: Number(value.rating), title: value.title.trim(), comment: value.comment.trim() })
-      .subscribe({
+    if (this.editing() && editing) {
+      this.api.updateReview(editing.id, content).subscribe({
         next: review => {
-          this.reviews.update(list => [review, ...list]);
+          this.reviews.update(list => list.map(r => (r.id === review.id ? review : r)));
+          this.editing.set(false);
           this.reviewForm.reset();
-          this.reviewSuccess.set('✅ Review submitted successfully!');
+          this.reviewSuccess.set('✅ Review updated successfully!');
           this.reviewBusy.set(false);
         },
         error: (err: unknown) => {
@@ -131,5 +177,20 @@ export class ProductDetails {
           this.reviewBusy.set(false);
         },
       });
+      return;
+    }
+
+    this.api.addReview({ productId: product.id, ...content }).subscribe({
+      next: review => {
+        this.reviews.update(list => [review, ...list]);
+        this.reviewForm.reset();
+        this.reviewSuccess.set('✅ Review submitted successfully!');
+        this.reviewBusy.set(false);
+      },
+      error: (err: unknown) => {
+        this.reviewErrors.set(extractErrors(err));
+        this.reviewBusy.set(false);
+      },
+    });
   }
 }

@@ -442,6 +442,9 @@ namespace DiyStore.Api.Migrations
 
                     b.HasIndex("ProductId", "CreatedAt");
 
+                    b.HasIndex("ProductId", "UserId")
+                        .IsUnique();
+
                     b.ToTable("Reviews");
                 });
 
@@ -573,6 +576,9 @@ namespace DiyStore.Api.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ProfilePicturePath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");

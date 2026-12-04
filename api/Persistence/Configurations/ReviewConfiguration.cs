@@ -11,6 +11,8 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
         b.Property(x => x.Title).HasMaxLength(150);
         b.Property(x => x.Comment).HasMaxLength(1000);
         b.HasIndex(x => new { x.ProductId, x.CreatedAt });
+        // Un cont are cel mult o recenzie la un produs
+        b.HasIndex(x => new { x.ProductId, x.UserId }).IsUnique();
 
         b.HasOne(x => x.Product)
             .WithMany()
