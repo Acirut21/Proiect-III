@@ -9,7 +9,6 @@ import { Facets, ProductPage, ProductQuery, PublicCategory } from '../../core/ca
 import { extractErrors } from '../../core/http-errors';
 import { ProductCard } from '../../shared/product-card/product-card';
 import { FacetSidebar, valuesOf } from './facet-sidebar';
-import { FilterPanel } from './filter-panel';
 
 interface Chip {
   label: string;
@@ -28,7 +27,7 @@ const FACET_KEYS = ['brand', 'inStock', 'minRating', 'delivery', 'spec', 'minPri
  */
 @Component({
   selector: 'app-product-list',
-  imports: [ReactiveFormsModule, RouterLink, ProductCard, FilterPanel, FacetSidebar],
+  imports: [ReactiveFormsModule, RouterLink, ProductCard, FacetSidebar],
   templateUrl: './product-list.html',
 })
 export class ProductList {
@@ -51,9 +50,6 @@ export class ProductList {
   protected readonly page = signal<ProductPage | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly categories = signal<PublicCategory[]>([]);
-  protected readonly activeFilter = signal('');
-  protected readonly suppliers = signal<string[]>([]);
-  protected readonly models = signal<string[]>([]);
   protected readonly facets = signal<Facets | null>(null);
   /** Mesajul erorii daca filtrele din bara laterala nu s-au putut incarca. */
   protected readonly facetsError = signal<string | null>(null);
@@ -99,14 +95,6 @@ export class ProductList {
   private facetScope = '';
 
   constructor() {
-    this.api.filterOptions().subscribe({
-      next: options => {
-        this.suppliers.set(options.suppliers);
-        this.models.set(options.models);
-      },
-      error: () => undefined,
-    });
-
     if (this.isPromotions) {
       this.api.categories().subscribe({ next: list => this.categories.set(list), error: () => undefined });
     }
@@ -126,7 +114,6 @@ export class ProductList {
         tap(query => {
           this.current = query;
           this.query.set(query);
-          this.activeFilter.set(query['filter'] ?? '');
           this.error.set(null);
           this.page.set(null);
           this.filters.patchValue({
@@ -198,11 +185,6 @@ export class ProductList {
 
   protected clearFacets(): void {
     this.patch(Object.fromEntries(FACET_KEYS.map(key => [key, null])));
-  }
-
-  /** Filtrul avansat se aplica din panou; revine la prima pagina. */
-  protected applyFilter(text: string): void {
-    this.patch({ filter: text || null });
   }
 
   /** Filtrele din bara laterala depind doar de categoria si subcategoria curenta, nu si de alegeri. */

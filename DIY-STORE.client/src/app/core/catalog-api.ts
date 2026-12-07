@@ -2,7 +2,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  FilterOptions,
   Facets,
   Review,
   ReviewContent,
@@ -55,10 +54,6 @@ export class CatalogApi {
 
   deleteReview(id: number): Observable<void> {
     return this.http.delete<void>(`/api/reviews/${id}`);
-  }
-
-  filterOptions(): Observable<FilterOptions> {
-    return this.http.get<FilterOptions>('/api/catalog/filter-options');
   }
 
   search(q: string): Observable<ProductPage> {

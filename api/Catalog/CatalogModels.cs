@@ -63,7 +63,6 @@ public record FacetsDto(
     IReadOnlyList<RatingFacetDto> Ratings,
     IReadOnlyList<SpecFacetDto> Specs);
 
-public record FilterOptionsDto(IReadOnlyList<string> Suppliers, IReadOnlyList<string> Models);
 
 public record HomeDto(
     IReadOnlyList<PublicCategoryDto> Categories,

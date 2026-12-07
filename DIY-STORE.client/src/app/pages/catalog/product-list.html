@@ -86,8 +86,6 @@
       </div>
     }
 
-    <app-filter-panel [value]="activeFilter()" [suppliers]="suppliers()" [models]="models()" (applied)="applyFilter($event)" />
-
     @if (error()) {
       <div class="alert alert-danger" role="alert">{{ error() }}</div>
     } @else if (page(); as p) {

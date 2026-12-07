@@ -74,30 +74,24 @@ public class CatalogController(AppDbContext db) : ControllerBase
     [HttpGet("products")]
     public async Task<ActionResult<ProductPageDto>> Products(
         string? cat, string? sub, decimal? minPrice, decimal? maxPrice,
-        bool onSale = false, int perPage = DefaultPageSize, int page = 1, string? filter = null,
+        bool onSale = false, int perPage = DefaultPageSize, int page = 1,
         [FromQuery] string[]? brand = null, bool inStock = false, int minRating = 0,
         [FromQuery] string[]? delivery = null, [FromQuery] string[]? spec = null, string? sort = null)
     {
-        if (!ProductFilter.TryParse(filter, out var parsed, out var problem))
-            return BadRequest(new ErrorResponse([problem!]));
-
         var facets = ProductFacets.From(brand, inStock, minRating, delivery, spec);
         var title = await TitleAsync(cat, sub);
-        return await PageAsync(db.Products.AsNoTracking(), cat, sub, minPrice, maxPrice, onSale, parsed, facets, sort, perPage, page, title);
+        return await PageAsync(db.Products.AsNoTracking(), cat, sub, minPrice, maxPrice, onSale, facets, sort, perPage, page, title);
     }
 
     /// <summary>Produsele la reducere, optional pe o singura categorie (pagina Promotions).</summary>
     [HttpGet("promotions")]
     public async Task<ActionResult<ProductPageDto>> Promotions(
         string? cat, decimal? minPrice, decimal? maxPrice, int perPage = DefaultPageSize, int page = 1,
-        string? filter = null, [FromQuery] string[]? brand = null, bool inStock = false, int minRating = 0,
+        [FromQuery] string[]? brand = null, bool inStock = false, int minRating = 0,
         [FromQuery] string[]? delivery = null, [FromQuery] string[]? spec = null, string? sort = null)
     {
-        if (!ProductFilter.TryParse(filter, out var parsed, out var problem))
-            return BadRequest(new ErrorResponse([problem!]));
-
         var facets = ProductFacets.From(brand, inStock, minRating, delivery, spec);
-        return await PageAsync(db.Products.AsNoTracking(), cat, null, minPrice, maxPrice, true, parsed, facets, sort, perPage, page, "Promotions");
+        return await PageAsync(db.Products.AsNoTracking(), cat, null, minPrice, maxPrice, true, facets, sort, perPage, page, "Promotions");
     }
 
     /// <summary>
@@ -175,27 +169,6 @@ public class CatalogController(AppDbContext db) : ControllerBase
             .ToList();
 
         return new FacetsDto(brands, minPrice, maxPrice, inStock, onSale, delivery, ratings, specs);
-    }
-
-    /// <summary>Furnizorii si modelele existente, ca sugestii in panoul de filtre.</summary>
-    [HttpGet("filter-options")]
-    public async Task<ActionResult<FilterOptionsDto>> FilterOptions()
-    {
-        var suppliers = await db.Products.AsNoTracking()
-            .Where(p => p.ManufacturerName != "")
-            .Select(p => p.ManufacturerName)
-            .Distinct()
-            .OrderBy(n => n)
-            .ToListAsync();
-
-        var models = await db.Products.AsNoTracking()
-            .Where(p => p.Model != "")
-            .Select(p => p.Model)
-            .Distinct()
-            .OrderBy(n => n)
-            .ToListAsync();
-
-        return new FilterOptionsDto(suppliers, models);
     }
 
     /// <summary>
@@ -310,7 +283,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
 
     private async Task<ActionResult<ProductPageDto>> PageAsync(
         IQueryable<Product> products, string? cat, string? sub, decimal? minPrice, decimal? maxPrice,
-        bool onSale, ProductFilter? filter, ProductFacets facets, string? sort, int perPage, int page, string title)
+        bool onSale, ProductFacets facets, string? sort, int perPage, int page, string title)
     {
         if (!PageSizes.Contains(perPage)) perPage = DefaultPageSize;
         if (page < 1) page = 1;
@@ -326,8 +299,6 @@ public class CatalogController(AppDbContext db) : ControllerBase
             products = products.Where(p => p.Price <= maxPrice);
         if (onSale)
             products = products.Where(p => p.IsOnSale);
-        if (filter is not null)
-            products = filter.Apply(products);
         products = facets.Apply(products, db);
 
         var total = await products.CountAsync();

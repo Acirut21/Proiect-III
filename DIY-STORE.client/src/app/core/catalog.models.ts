@@ -102,8 +102,6 @@ export interface ProductQuery {
   perPage?: string;
   page?: string;
   q?: string;
-  /** Filtrul avansat, serializat (vezi product-filter.ts). */
-  filter?: string;
   /** Filtre de magazin: producatori, doar pe stoc, nota minima, livrare, specificatii ("Nume|Valoare"), ordonare. */
   brand?: string | string[];
   inStock?: string;
@@ -127,9 +125,4 @@ export interface Facets {
   delivery: FacetValue[];
   ratings: { minRating: number; count: number }[];
   specs: { name: string; values: FacetValue[] }[];
-}
-
-export interface FilterOptions {
-  suppliers: string[];
-  models: string[];
 }
